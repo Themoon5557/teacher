@@ -424,3 +424,10 @@ input.locked{background:#eef1ec;color:#6b766d;border-style:dashed;cursor:not-all
 #vDash .g21>.card:first-child{display:flex;flex-direction:column}
 #chDaily{flex:1;display:flex;flex-direction:column;min-height:200px}
 #chDaily .cols{flex:1;height:auto;min-height:170px}
+/* الكمبيوتر: عرض أصغر قليلاً ومتناسق */
+@media(min-width:1000px){
+  body{zoom:.88}
+  .auth{min-height:calc(100vh / .88)}
+  body.wide .top .in,body.wide .banner .in,body.wide .main{max-width:1440px;margin-inline:auto}
+}
+@media(min-width:1000px){body.wide .kpis{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}}
