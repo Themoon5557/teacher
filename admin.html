@@ -9,7 +9,7 @@
 <link rel="icon" href="emblem.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261202221915">
+<link rel="stylesheet" href="style.css?v=20261202222412">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body class="wide">
@@ -45,17 +45,15 @@
     <div class="kpis" id="kpis"></div>
     <div class="grid g21">
       <div class="card"><h2>النشاط في آخر 14 يوماً</h2><div id="chDaily"></div></div>
-      <div class="card"><h2>توزيع الدرجات</h2><div id="chScore" class="bars"></div></div>
+      <div class="card topcard"><div class="card-h"><h2>لوحة الصدارة</h2><span class="pill gold">أول 10</span></div><div id="tTop"></div></div>
     </div>
-    <div class="grid g2" style="margin-top:18px">
+    <div class="grid g3" style="margin-top:18px">
+      <div class="card"><h2>توزيع الدرجات</h2><div id="chScore" class="bars"></div></div>
       <div class="card"><h2 style="margin-bottom:10px">المعلمون حسب المرحلة</h2><div id="chStage"></div></div>
       <div class="card"><h2>أكثر التخصصات مشاركة</h2><div id="chSub" class="bars"></div></div>
     </div>
     <div class="card"><div class="card-h"><h2>أداء المسابقات</h2></div><div class="scroll" id="tComps"></div></div>
-    <div class="grid g2" style="margin-top:18px">
-      <div class="card"><h2 style="margin-bottom:8px">أفضل 10 معلمين</h2><div class="scroll" id="tTop"></div></div>
-      <div class="card"><h2 style="margin-bottom:8px">آخر المشاركات</h2><div class="scroll" id="tRecent"></div></div>
-    </div>
+    <div class="card"><h2 style="margin-bottom:8px">آخر المشاركات</h2><div class="scroll" id="tRecent"></div></div>
   </section>
 
   <!-- المسابقات -->
@@ -129,7 +127,7 @@
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261202221915"></script>
+<script src="app.js?v=20261202222412"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -192,7 +190,7 @@ function renderDash(){
   $('chStage').innerHTML=donut(O.stage_dist.map(x=>({k:x.stage,v:x.n})));
   $('chSub').innerHTML=bars(O.subject_dist.map(x=>({k:x.subject||'غير محدد',v:x.n})));
   $('tComps').innerHTML=O.competitions.length?'<table class="stack"><thead><tr><th>المسابقة</th><th>الحالة</th><th>الفئة</th><th>الأسئلة</th><th>المشاركون</th><th>أكملوا</th><th>متوسط الدرجات</th><th></th></tr></thead><tbody>'+O.competitions.map(c=>`<tr><td><b>${esc(c.title)}</b></td><td>${badge(c)}</td><td>${esc(c.stage_target)}</td><td class="n">${c.q_count}</td><td class="n">${c.participants}</td><td class="n">${c.done}</td><td class="n">${c.avg_pct!=null?c.avg_pct+'%':'—'}</td><td class="no-print"><button class="sm" data-open="${c.id}">فتح</button></td></tr>`).join('')+'</tbody></table>':'<p class="muted">لا توجد مسابقات بعد.</p>';
-  $('tTop').innerHTML=O.top.length?'<table><thead><tr><th>#</th><th>المعلم</th><th>مسابقات</th><th>صحيحة</th><th>المتوسط</th></tr></thead><tbody>'+O.top.map((x,i)=>`<tr class="${i?'':'r1'}"><td class="rk">${i+1}</td><td>${esc(x.name)}<div class="muted small">${esc(x.subject)} • ${esc(x.stage)}</div></td><td class="n">${x.comps}</td><td class="n">${x.correct}</td><td class="n">${x.avg_pct}%</td></tr>`).join('')+'</tbody></table>':'<p class="muted">لا توجد مشاركات بعد.</p>';
+  $('tTop').innerHTML=O.top.length?'<ol class="toplist">'+O.top.map((x,k)=>`<li class="${k<3?['t1','t2','t3'][k]:''}"><span class="tr-ic">${k<3?trophy(['gold','silver','bronze'][k]):'<span class="tn">'+(k+1)+'</span>'}</span><span class="tw"><b>${esc(x.name)}</b><small>${esc(x.subject||'')}${x.stage?' • '+esc(x.stage):''}</small></span><span class="ts"><b>${x.correct}</b><small>إجابة صحيحة</small></span><span class="tp">${x.avg_pct}%</span></li>`).join('')+'</ol>':'<div class="empty"><img src="emblem.png" alt="">تظهر الأسماء هنا بعد أول مشاركة مكتملة.</div>';
   $('tRecent').innerHTML=O.recent.length?'<table><thead><tr><th>المعلم</th><th>المسابقة</th><th>الدرجة</th><th>الوقت</th></tr></thead><tbody>'+O.recent.map(x=>`<tr><td>${esc(x.name)}</td><td class="small">${esc(x.title)}</td><td class="n"><span class="l">${x.score} / ${x.total}</span></td><td class="n small">${esc(fmtDateTime(x.finished_at))}</td></tr>`).join('')+'</tbody></table>':'<p class="muted">لا توجد مشاركات بعد.</p>';
 }
 function badge(c){const s=c.status==='open'&&!c.available?['مجدولة','gold']:STATUS[c.status];return `<span class="pill ${s[1]}">${s[0]}</span>`}

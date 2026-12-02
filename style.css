@@ -403,3 +403,24 @@ input.locked{background:#eef1ec;color:#6b766d;border-style:dashed;cursor:not-all
 .mp-msg{margin:8px 0 0;font-weight:500}
 @media(max-width:700px){.lbwrap{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:400px){.pod .trophy{width:44px;height:44px}.pod.p1 .trophy{width:58px;height:58px}.pod .pn{font-size:12.5px}.podium{gap:6px}.pod{padding:10px 4px 12px}}
+/* ===== لوحة الصدارة في لوحة الإدارة ===== */
+.topcard{background:linear-gradient(180deg,#fffaf0,#fff 40%);border-color:#efdcae}
+.toplist{list-style:none;margin:0;padding:0}
+.toplist li{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 6px;border-bottom:1px dashed var(--line)}
+.toplist li:last-child{border-bottom:0}
+.toplist .tr-ic{display:grid;place-items:center}
+.toplist .tr-ic .trophy{width:34px;height:34px}
+.toplist li.t1 .trophy{width:40px;height:40px}
+.toplist .tn{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pri-bg);color:var(--pri);font:700 14px "Readex Pro",sans-serif}
+.toplist .tw{display:flex;flex-direction:column;min-width:0}
+.toplist .tw b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.toplist .tw small,.toplist .ts small{color:var(--mut);font-size:12px}
+.toplist .ts{text-align:center;line-height:1.1}.toplist .ts b{font:700 18px "Readex Pro",sans-serif;display:block}
+.toplist .tp{font-weight:700;color:var(--pri);font-size:14px;min-width:3em;text-align:end}
+.toplist li.t1{background:#fdf3d6;border-radius:12px}
+.toplist li.t2{background:#f2f4f5;border-radius:12px}
+.toplist li.t3{background:#fbeadb;border-radius:12px}
+@media(min-width:1000px){body.wide .g21{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}}
+#vDash .g21>.card:first-child{display:flex;flex-direction:column}
+#chDaily{flex:1;display:flex;flex-direction:column;min-height:200px}
+#chDaily .cols{flex:1;height:auto;min-height:170px}
