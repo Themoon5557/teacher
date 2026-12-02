@@ -441,3 +441,7 @@ input.locked{background:#eef1ec;color:#6b766d;border-style:dashed;cursor:not-all
 @media(max-width:600px){.install-sm{padding:0 8px}}
 .school-name .sn1{display:block;font-weight:500;font-size:.82em;opacity:.9}
 .school-name .sn2{display:block;font-weight:800}
+/* ألوان اسم المدرسة متناسقة مع الشعار: سطر أخضر وسطر أحمر */
+.school-name{color:inherit}
+.school-name .sn1{color:#4f9a45;opacity:1;font-weight:700;letter-spacing:.02em}
+.school-name .sn2{color:#a81c24}
