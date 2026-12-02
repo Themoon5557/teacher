@@ -342,3 +342,24 @@ input::placeholder,textarea::placeholder{color:#9aa79c;opacity:1}
 .ctitle .t1{display:block;font-size:clamp(19px,5.4vw,24px)}
 .ctitle .t2{display:block;white-space:nowrap;overflow:hidden;font-size:clamp(14px,4.2vw,18px);font-weight:500;color:var(--pri);margin-top:4px;line-height:1.5}
 .comp .meta{justify-content:center}
+/* ===== المراكز والشارات ===== */
+.rk-badge.gold,.medal.gold{background:radial-gradient(circle at 35% 30%,#f7dd8a,#c99a2e 70%);box-shadow:0 6px 18px rgba(201,154,46,.45)}
+.rk-badge.silver,.medal.silver{background:radial-gradient(circle at 35% 30%,#f1f3f4,#9aa3a8 70%);box-shadow:0 6px 18px rgba(120,130,135,.4)}
+.rk-badge.bronze,.medal.bronze{background:radial-gradient(circle at 35% 30%,#f0c49a,#b0703a 70%);box-shadow:0 6px 18px rgba(176,112,58,.4)}
+.medal:not(.gold):not(.silver):not(.bronze){background:var(--pri);box-shadow:none}
+.rk-badge small{font-size:10px;white-space:nowrap}
+.mdl{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#fff;font:700 15px "Readex Pro",sans-serif;position:relative}
+.mdl::after{content:"";position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:inherit;display:none}
+.mdl.gold{background:radial-gradient(circle at 35% 30%,#f7dd8a,#c99a2e 70%)}
+.mdl.silver{background:radial-gradient(circle at 35% 30%,#f1f3f4,#9aa3a8 70%);color:#2c3236}
+.mdl.bronze{background:radial-gradient(circle at 35% 30%,#f0c49a,#b0703a 70%)}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.result .badges{justify-content:center;margin:8px 0 10px}
+.bdg{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 12px;border-radius:99px;font-size:12.5px;font-weight:700}
+.bdg::before{content:"";width:10px;height:10px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px rgba(255,255,255,.6) inset}
+.bdg.gold{background:#fbf0cf;color:#8a6510}
+.bdg.silver{background:#eef1f2;color:#55606a}
+.bdg.green{background:var(--ok-bg);color:var(--ok)}
+/* رقم الجوال المقفل */
+.lock{font-size:12px;color:var(--mut);font-weight:400;margin-inline-start:6px}
+input.locked{background:#eef1ec;color:#6b766d;border-style:dashed;cursor:not-allowed;-webkit-text-fill-color:#6b766d;opacity:1}

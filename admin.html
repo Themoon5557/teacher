@@ -9,7 +9,7 @@
 <link rel="icon" href="emblem.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261202214158">
+<link rel="stylesheet" href="style.css?v=20261202214450">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
@@ -128,7 +128,7 @@
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261202214158"></script>
+<script src="app.js?v=20261202214450"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -207,7 +207,7 @@ function renderRes(){
   let rk=0;
   $('cTable').innerHTML=list.length?'<table class="stack"><thead><tr><th>الترتيب</th><th>المعلم</th><th>الجوال</th><th>المرحلة</th><th>التخصص</th><th>الدرجة</th><th>النسبة</th><th>الوقت</th><th class="no-print"></th></tr></thead><tbody>'+list.map(a=>{const d=a.status==='done';if(d)rk++;
     const det=a.answers.map(x=>{const q=qm[x.q];return `<li>${x.ok?'<span style="color:var(--ok)">✔</span>':'<span style="color:var(--red)">✘</span>'} س${q?q.n:'?'}: ${esc(q?q.body:'سؤال محذوف')} — ${x.c==null?'<span class="pill red">انتهى الوقت</span>':esc(q?q.options[x.c]:'')} <span class="muted">(${Math.round(x.ms/1000)} ث)</span></li>`}).join('');
-    return `<tr class="${d&&rk===1?'r1':''}"><td class="rk">${d?rk:'—'}</td><td><b>${esc(a.name)}</b> ${d?'':'<span class="pill red">يجيب الآن '+a.current_idx+'/'+a.total+'</span>'}<details><summary>تفاصيل الإجابات</summary><ul class="det">${det||'<li class="muted">لا إجابات بعد</li>'}</ul></details></td><td class="n"><a href="tel:${esc(a.phone)}" class="l">${esc(a.phone)}</a><br><a class="small no-print" href="https://wa.me/966${esc(a.phone.replace(/^0/,''))}" target="_blank" rel="noopener">واتساب</a></td><td>${esc(a.stage)}</td><td>${esc(a.subject)}</td><td class="n"><span class="l"><b>${a.score}</b> / ${a.total}</span></td><td class="n">${Math.round(a.score/a.total*100)}%</td><td class="n">${fmtTime(a.total_ms)}</td><td class="no-print"><button class="sm" data-retake="${esc(a.id)}">إتاحة إعادة المحاولة</button>${a.resets?`<div class="muted small">أُتيحت ${a.resets} مرة</div>`:''}</td></tr>`}).join('')+'</tbody></table><p class="muted small no-print">لا يستطيع المعلم إعادة المسابقة إلا إذا ضغطت «إتاحة إعادة المحاولة». تُحذف محاولته الحالية من الترتيب، وتُحفظ درجته السابقة في سجل الإتاحات.</p>':'<div class="empty"><img src="emblem.png" alt="">لا توجد مشاركات بعد.</div>';
+    return `<tr class="${d&&rk===1?'r1':''}"><td class="rk">${d?medal(rk):'—'}</td><td><b>${esc(a.name)}</b> ${d?'':'<span class="pill red">يجيب الآن '+a.current_idx+'/'+a.total+'</span>'}<details><summary>تفاصيل الإجابات</summary><ul class="det">${det||'<li class="muted">لا إجابات بعد</li>'}</ul></details></td><td class="n"><a href="tel:${esc(a.phone)}" class="l">${esc(a.phone)}</a><br><a class="small no-print" href="https://wa.me/966${esc(a.phone.replace(/^0/,''))}" target="_blank" rel="noopener">واتساب</a></td><td>${esc(a.stage)}</td><td>${esc(a.subject)}</td><td class="n"><span class="l"><b>${a.score}</b> / ${a.total}</span></td><td class="n">${Math.round(a.score/a.total*100)}%</td><td class="n">${fmtTime(a.total_ms)}</td><td class="no-print"><button class="sm" data-retake="${esc(a.id)}">إتاحة إعادة المحاولة</button>${a.resets?`<div class="muted small">أُتيحت ${a.resets} مرة</div>`:''}</td></tr>`}).join('')+'</tbody></table><p class="muted small no-print">لا يستطيع المعلم إعادة المسابقة إلا إذا ضغطت «إتاحة إعادة المحاولة». تُحذف محاولته الحالية من الترتيب، وتُحفظ درجته السابقة في سجل الإتاحات.</p>':'<div class="empty"><img src="emblem.png" alt="">لا توجد مشاركات بعد.</div>';
   const ans=list.flatMap(a=>a.answers);
   $('cQs').innerHTML=bars(C.questions.map((q,i)=>{const a=ans.filter(x=>x.q===q.id),p=a.length?Math.round(a.filter(x=>x.ok).length/a.length*100):0;return {k:'س'+(i+1)+': '+q.body,v:p,t:a.length?p+'%':'—',c:a.length&&p<50?'red':''}}),100);
 }

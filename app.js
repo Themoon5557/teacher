@@ -159,3 +159,20 @@ window.Sound = (() => {
     wrong() { tone(220, 0, 0.2, 'triangle', 0.16); tone(164.81, 0.16, 0.32, 'triangle', 0.14); }
   };
 })();
+
+// ============ الشارات والمراكز ============
+window.rankClass = r => r === 1 ? 'gold' : r === 2 ? 'silver' : r === 3 ? 'bronze' : '';
+window.rankLabel = r => r === 1 ? 'المركز الأول' : r === 2 ? 'المركز الثاني' : r === 3 ? 'المركز الثالث' : 'ترتيبك';
+// وسام صغير للمراكز الثلاثة الأولى في الجداول، ورقم عادي لغيرها
+window.medal = r => r >= 1 && r <= 3 ? `<span class="mdl ${rankClass(r)}" title="${rankLabel(r)}">${r}</span>` : String(r);
+// شارات الإنجاز تحت النتيجة
+window.achievements = m => {
+  if (!m || m.score == null) return '';
+  const b = [], p = m.total ? m.score / m.total : 0;
+  if (m.rank === 1) b.push(['gold', 'بطل التحدي']);
+  else if (m.rank && m.rank <= 3) b.push(['silver', 'من الأوائل']);
+  if (p === 1) b.push(['green', 'العلامة الكاملة']);
+  else if (p >= .9) b.push(['green', 'أداء متميز']);
+  else if (p >= .75) b.push(['green', 'أداء رائع']);
+  return b.length ? `<div class="badges">${b.map(x => `<span class="bdg ${x[0]}">${x[1]}</span>`).join('')}</div>` : '';
+};
