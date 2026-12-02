@@ -581,3 +581,9 @@ grant execute on function admin_allow_retake(uuid,uuid) to anon, authenticated;
 -- ---------- الإصدار 4: الترتيب بالإجابات الصحيحة ثم الأسبق في إنهاء المسابقة ----------
 -- _rank و comp_leaderboard و admin_competition و admin_all_results صارت ترتّب:
 --   order by score desc, finished_at asc
+
+-- ---------- الإصدار 5 و6 ----------
+-- password_requests: طلبات/إشعارات استعادة كلمة المرور (pending | auto | done | dismissed)
+-- users.must_change: يُطلب من المعلم تغيير كلمة المرور المؤقتة عند الدخول
+-- request_password_reset: عند تطابق الجوال والاسم تصبح كلمة المرور رقم الجوال ويُسجَّل إشعار للإدارة
+-- teacher_leaderboards: أول 10 في كل مسابقة ظاهرة للمعلم
