@@ -316,3 +316,7 @@ input::placeholder,textarea::placeholder{color:#9aa79c;opacity:1}
 @media print{.by{display:block!important}}
 .welcome h1 span{display:inline-block;margin-top:28px}
 @media(max-width:600px){.welcome h1 span{margin-top:18px}}
+.auth-card .school{text-align:center;margin-bottom:14px}
+.auth-card .school .logo{width:120px;margin:0 auto 6px}
+.school-name{margin:0;font:700 18px/1.4 "Readex Pro",sans-serif;color:#a81c24}
+@media(max-width:600px){.auth-card .school .logo{width:96px}.school-name{font-size:16px}}
