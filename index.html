@@ -16,10 +16,10 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261202230723">
+<link rel="stylesheet" href="style.css?v=20261202231020">
 </head>
 <body>
-<main class="auth">
+<main class="auth fit">
   <canvas id="bg" aria-hidden="true"></canvas>
   <div class="glow" aria-hidden="true"></div>
   <div class="auth-in">
@@ -89,7 +89,7 @@
   <footer class="auth-ft">© مجموعة المشكاة التعليمية<span class="by" dir="ltr">By: MOHAMED ELKHOULI</span></footer>
 </main>
 
-<script src="app.js?v=20261202230723"></script>
+<script src="app.js?v=20261202231020"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -102,6 +102,7 @@ if(s&&s.token){rpc('me',{p_token:s.token}).then(r=>{if(!r.error)go(r.user)}).cat
 function go(u){location.href=u.role==='admin'?'admin.html':'teacher.html'}
 
 function tab(up){
+  document.querySelector('.auth').classList.toggle('fit',!up);
   $('tabIn').setAttribute('aria-selected',!up);$('tabUp').setAttribute('aria-selected',up);
   $('fIn').classList.toggle('hide',up);$('fUp').classList.toggle('hide',!up);$('fFg').classList.add('hide');
   if(innerWidth<600)document.querySelector('.auth-card').scrollIntoView({behavior:'smooth',block:'start'});
@@ -109,7 +110,7 @@ function tab(up){
 }
 $('tabIn').onclick=()=>tab(false);$('tabUp').onclick=()=>tab(true);
 if(location.hash==='#signup')tab(true);
-$('bForgot').onclick=()=>{$('fIn').classList.add('hide');$('fFg').classList.remove('hide');$('fgOk').classList.add('hide');$('bFgLogin').classList.add('hide');$('bFg').classList.remove('hide');$('fgErr').textContent='';const v=$('inLogin').value.trim();if(/^\d/.test(v))$('fgPhone').value=v;$('fgPhone').focus()};
+$('bForgot').onclick=()=>{document.querySelector('.auth').classList.remove('fit');$('fIn').classList.add('hide');$('fFg').classList.remove('hide');$('fgOk').classList.add('hide');$('bFgLogin').classList.add('hide');$('bFg').classList.remove('hide');$('fgErr').textContent='';const v=$('inLogin').value.trim();if(/^\d/.test(v))$('fgPhone').value=v;$('fgPhone').focus()};
 $('bFgBack').onclick=()=>tab(false);
 $('fFg').addEventListener('submit',async e=>{
   e.preventDefault();$('fgErr').textContent='';

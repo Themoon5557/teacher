@@ -542,3 +542,23 @@ input.locked{background:#eef1ec;color:#6b766d;border-style:dashed;cursor:not-all
   .auth{padding-top:10px}
 }
 @media(max-width:600px){.welcome{align-items:stretch;text-align:center}.welcome .org{align-self:center}.welcome .quote.qx{margin-inline:0!important;align-self:stretch}}
+/* الجوال: صفحة الدخول بارتفاع الشاشة دائماً، فيبقى الاسم في الأسفل ظاهراً بدون تمرير.
+   الجزء العلوي هو الذي يتقلص عند ضيق الشاشة، وتختفي العبارة إن لم يبقَ لها مكان. */
+@media(max-width:600px){
+  .auth.fit{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+  .auth.fit .auth-in{min-height:0}
+  .auth.fit .welcome{flex:1 1 auto;min-height:0;overflow:hidden;justify-content:space-evenly}
+  .auth.fit .auth-card,.auth.fit .auth-ft{flex-shrink:0}
+  .auth.fit .welcome .quote.qx{flex:0 1 auto;min-height:0;overflow:hidden}
+}
+@media(max-width:600px) and (max-height:700px){
+  .auth.fit .welcome .qicon{width:32px!important;height:32px!important}
+  .auth.fit .welcome h1{font-size:20px!important}
+  .auth.fit .auth-card .school .logo{width:50px}
+  .auth.fit .auth-card label{margin:6px 0 3px}
+  .auth.fit .auth-card input{min-height:42px}
+  .auth.fit .auth-card button.pri.full{min-height:42px;margin-top:8px}
+}
+@media(max-width:600px) and (max-height:620px){
+  .auth.fit .welcome .quote{display:none}
+}
