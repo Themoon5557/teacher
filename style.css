@@ -431,3 +431,11 @@ input.locked{background:#eef1ec;color:#6b766d;border-style:dashed;cursor:not-all
   body.wide .top .in,body.wide .banner .in,body.wide .main{max-width:1440px;margin-inline:auto}
 }
 @media(min-width:1000px){body.wide .kpis{grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}}
+/* زر تثبيت التطبيق */
+.install-btn{display:flex;width:100%;margin-top:10px;gap:8px;background:var(--gold-bg);border:1.5px dashed #e3c77a;color:#7a5608;font-weight:700}
+.install-btn svg{width:20px;height:20px}
+.install-btn.hide{display:none}
+.install-sm{background:var(--gold-bg);border-color:#e3c77a;color:#7a5608;font-weight:700}
+.inst-steps{margin:14px 0;padding-inline-start:22px;line-height:1.9}
+.ios-share{display:inline-grid;place-items:center;width:22px;height:22px;border:1.5px solid currentColor;border-radius:5px;font-size:12px}
+@media(max-width:600px){.install-sm{padding:0 8px}}

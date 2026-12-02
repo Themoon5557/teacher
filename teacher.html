@@ -6,14 +6,22 @@
 <title>تحديات المعلم الملهم</title>
 <meta name="theme-color" content="#14301b">
 <link rel="icon" href="emblem.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="المعلم الملهم">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261202223058">
+<link rel="stylesheet" href="style.css?v=20261202223828">
 </head>
 <body>
 <header class="top"><div class="in">
   <a class="brand" href="teacher.html"><img src="emblem.png" alt=""><span><b>تحديات المعلم الملهم</b><small>مجموعة المشكاة التعليمية</small></span></a>
   <span class="sp"></span>
+  <button class="sm install-sm hide" data-install title="تثبيت التطبيق">تثبيت</button>
   <button class="sm" id="bAcc">حسابي</button>
   <button class="sm" id="bOut">خروج</button>
 </div></header>
@@ -106,7 +114,7 @@
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261202223058"></script>
+<script src="app.js?v=20261202223828"></script>
 <script>
 {
 const $=id=>document.getElementById(id);

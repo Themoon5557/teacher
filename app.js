@@ -188,3 +188,33 @@ window.trophy = function (c) {
   <rect x="28" y="37" width="8" height="9" fill="${P[1]}"/><rect x="18" y="46" width="28" height="10" rx="3" fill="${P[2]}"/>
   <path d="M32 12l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4-3.9-3.8 5.4-.8z" fill="#fff" opacity=".9"/></svg>`;
 };
+
+// ============ تثبيت المنصة كتطبيق على الجوال أو الكمبيوتر ============
+(function () {
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let deferred = null;
+  const buttons = () => document.querySelectorAll('[data-install]');
+  const showButtons = on => buttons().forEach(b => b.classList.toggle('hide', !on));
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; if (!standalone()) showButtons(true); });
+  window.addEventListener('appinstalled', () => { deferred = null; showButtons(false); toast('تم تثبيت التطبيق، تجده بين تطبيقات جوالك'); });
+  function guide() {
+    const steps = isIOS
+      ? ['افتح المنصة في متصفح <b>Safari</b>.', 'اضغط زر <b>المشاركة</b> <span class="ios-share">⬆</span> أسفل الشاشة.', 'اختر <b>«إضافة إلى الشاشة الرئيسية»</b>.', 'اضغط <b>«إضافة»</b>، فتظهر أيقونة المنصة بين تطبيقاتك.']
+      : ['افتح قائمة المتصفح <b>⋮</b> أعلى الشاشة.', 'اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b>.', 'اضغط <b>«تثبيت»</b>، فتظهر أيقونة المنصة بين تطبيقاتك.'];
+    let m = document.getElementById('installGuide');
+    if (!m) { m = document.createElement('div'); m.id = 'installGuide'; m.className = 'modal'; document.body.appendChild(m); m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.classList.add('hide'); }); }
+    m.innerHTML = `<div class="card" style="max-width:440px;color:var(--ink)"><div class="card-h"><h2>تثبيت التطبيق</h2><button class="sm" data-close>إغلاق</button></div><div class="center"><img src="icon-192.png" alt="" width="72" style="border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.15)"></div><ol class="inst-steps">${steps.map(s => `<li>${s}</li>`).join('')}</ol><p class="muted small center" style="margin:0">بعد التثبيت تفتح المنصة بلمسة واحدة مثل أي تطبيق.</p></div>`;
+    m.classList.remove('hide');
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-install]'); if (!b) return;
+    if (deferred) { deferred.prompt(); const r = await deferred.userChoice.catch(() => null); deferred = null; if (r && r.outcome === 'accepted') showButtons(false); return; }
+    guide();
+  });
+  // على الآيفون لا يوجد طلب تثبيت تلقائي، فنُظهر الزر مع الإرشادات
+  const isMobile = isIOS || /android|mobile/i.test(navigator.userAgent);
+  const ready = () => { if (!standalone() && (isMobile || deferred)) showButtons(true); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ready); else ready();
+})();

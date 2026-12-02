@@ -7,9 +7,16 @@
 <meta name="description" content="منصة مسابقات تحفيزية لمعلمي المرحلتين المتوسطة والثانوية — مجموعة المشكاة التعليمية">
 <meta name="theme-color" content="#14301b">
 <link rel="icon" href="emblem.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="المعلم الملهم">
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261202223058">
+<link rel="stylesheet" href="style.css?v=20261202223828">
 </head>
 <body>
 <main class="auth">
@@ -43,6 +50,7 @@
         <p class="err" id="inErr" role="alert"></p>
         <button class="pri full" id="bIn">دخول</button>
         <button type="button" class="linkbtn" id="bForgot">نسيت كلمة المرور؟</button>
+        <button type="button" class="install-btn hide" data-install><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 17v3h14v-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>ثبّت التطبيق على جوالك</button>
       </form>
 
       <form id="fUp" novalidate class="hide fade">
@@ -81,7 +89,7 @@
   <footer class="auth-ft">© مجموعة المشكاة التعليمية<span class="by" dir="ltr">By: MOHAMED ELKHOULI</span></footer>
 </main>
 
-<script src="app.js?v=20261202223058"></script>
+<script src="app.js?v=20261202223828"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
