@@ -8,7 +8,7 @@
 <link rel="icon" href="emblem.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261202220941">
+<link rel="stylesheet" href="style.css?v=20261202221915">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -40,7 +40,7 @@
     <div class="comps" id="comps"></div>
     <p class="muted small center" id="upd" style="margin-top:14px"></p>
     <section id="lbSec" class="hide" style="margin-top:26px">
-      <h2 class="sec-t">لوحة الصدارة <span class="muted small" style="font-weight:400">أول 10 مشاركين</span></h2>
+      <h2 class="sec-t">لوحة الصدارة</h2>
       <div class="card"><div class="lbtabs" id="lbTabs"></div><div id="lbBody"></div></div>
     </section>
   </section>
@@ -106,7 +106,7 @@
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261202220941"></script>
+<script src="app.js?v=20261202221915"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -179,7 +179,13 @@ async function loadBoards(){
   if(!BOARDS.find(b=>b.id===boardId))boardId=BOARDS[0].id;
   $('lbTabs').innerHTML=BOARDS.length>1?BOARDS.map(b=>`<button class="sm ${b.id===boardId?'pri':''}" data-board="${b.id}">${esc(b.title.split(':')[0])}</button>`).join(''):'';
   const b=BOARDS.find(x=>x.id===boardId);
-  $('lbBody').innerHTML=(BOARDS.length>1?'':`<p class="muted small center" style="margin:0 0 8px">${esc(b.title)}</p>`)+lbTable(b.rows);
+  const col=['gold','silver','bronze'],lbl=['المركز الأول','المركز الثاني','المركز الثالث'];
+  const place=i=>{const x=b.rows[i];if(!x)return `<div class="pod p${i+1} empty-pod">${trophy(col[i])}<b class="pn">—</b><small>${lbl[i]}</small></div>`;
+    const c=col[Math.min(x.rank,3)-1];return `<div class="pod p${i+1} ${x.me?'me':''}">${trophy(c)}<small class="pl">${lbl[x.rank-1]||lbl[i]}</small><b class="pn">${esc(x.name)}</b>${x.me?'<span class="pill gold">أنت</span>':''}<span class="ps"><span class="l">${x.score} / ${x.total}</span></span></div>`};
+  const m=b.mine;
+  const mine=m?`<div class="myplace ${m.rank<=3?col[m.rank-1]:''}"><small>ترتيبك بين المشاركين</small><div class="mp-n"><b>${m.rank}</b><span>من ${b.participants}</span></div><div class="muted small">درجتك <span class="l">${m.score} / ${m.total}</span></div><p class="mp-msg">${m.rank===1?'أنت في الصدارة، حافظ عليها!':m.rank<=3?'أنت ضمن الأوائل، واصل التألق!':'المنافسة مستمرة، والمركز القادم لك!'}</p></div>`
+    :`<div class="myplace"><small>ترتيبك بين المشاركين</small><div class="mp-n"><b>—</b></div><p class="mp-msg">شارك في المسابقة لتنافس على الصدارة</p></div>`;
+  $('lbBody').innerHTML=`<p class="muted small center" style="margin:0 0 6px">${esc(b.title.split(':')[0])} • ${b.participants} ${b.participants===1?'مشارك':'مشاركين'}</p><div class="lbwrap"><div class="podium">${place(1)}${place(0)}${place(2)}</div>${mine}</div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-board]');if(b){boardId=+b.dataset.board;loadBoards()}});
 

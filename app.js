@@ -176,3 +176,15 @@ window.achievements = m => {
   else if (p >= .75) b.push(['green', 'أداء رائع']);
   return b.length ? `<div class="badges">${b.map(x => `<span class="bdg ${x[0]}">${x[1]}</span>`).join('')}</div>` : '';
 };
+
+// ============ كأس ملوّن للصدارة ============
+window.trophy = function (c) {
+  const P = { gold: ['#f7dd8a', '#d4a23a', '#9a6f15'], silver: ['#f4f6f7', '#b4bcc2', '#6f7a82'], bronze: ['#f3c9a0', '#c27d43', '#7e4a1f'] }[c] || ['#ddd', '#aaa', '#777'];
+  const id = 'tg' + c + Math.random().toString(36).slice(2, 7);
+  return `<svg class="trophy" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${P[0]}"/><stop offset="1" stop-color="${P[1]}"/></linearGradient></defs>
+  <path d="M16 10H6c0 12 6 18 14 19M48 10h10c0 12-6 18-14 19" fill="none" stroke="${P[2]}" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M16 6h32v16a16 16 0 0 1-32 0z" fill="url(#${id})"/>
+  <path d="M22 9v12a10 10 0 0 0 4 8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+  <rect x="28" y="37" width="8" height="9" fill="${P[1]}"/><rect x="18" y="46" width="28" height="10" rx="3" fill="${P[2]}"/>
+  <path d="M32 12l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4-3.9-3.8 5.4-.8z" fill="#fff" opacity=".9"/></svg>`;
+};

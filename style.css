@@ -377,3 +377,29 @@ input.locked{background:#eef1ec;color:#6b766d;border-style:dashed;cursor:not-all
 .alert-card{border-color:#efc9c4;background:linear-gradient(0deg,#fff,#fff8f6)}
 .lbtabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
 #lbSec .lb tr.me td{background:var(--gold-bg)}
+/* ===== لوحة الصدارة: منصة المراكز الثلاثة ===== */
+.lbwrap{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:end}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.pod{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;border-radius:16px 16px 10px 10px;padding:12px 8px 14px}
+.pod .trophy{width:54px;height:54px;filter:drop-shadow(0 5px 10px rgba(0,0,0,.15));animation:float 4s ease-in-out infinite}
+.pod.p1{background:linear-gradient(180deg,#fdf3d6,#f7e3a8);padding-top:18px;min-height:190px}
+.pod.p1 .trophy{width:72px;height:72px}
+.pod.p2{background:linear-gradient(180deg,#f4f6f7,#e2e6e9);min-height:160px}
+.pod.p3{background:linear-gradient(180deg,#fbeadb,#f1d3b8);min-height:145px}
+.pod.me{outline:3px solid var(--pri);outline-offset:2px}
+.pod .pl{font-size:12px;font-weight:700;color:#6b5a2a}
+.pod .pn{font:700 14px/1.35 "Readex Pro",sans-serif;overflow-wrap:anywhere}
+.pod .ps{font-size:13px;color:var(--mut)}
+.empty-pod{opacity:.55}
+.myplace{background:var(--pri);color:#fff;border-radius:16px;padding:16px;text-align:center}
+.myplace.gold{background:linear-gradient(160deg,#d4a23a,#9a6f15)}
+.myplace.silver{background:linear-gradient(160deg,#9aa3a8,#5f6a71)}
+.myplace.bronze{background:linear-gradient(160deg,#c27d43,#7e4a1f)}
+.myplace small{opacity:.9}
+.myplace .mp-n{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:4px 0}
+.myplace .mp-n b{font:700 46px/1 "Readex Pro",sans-serif}
+.myplace .mp-n span{font-size:16px;opacity:.9}
+.myplace .muted{color:rgba(255,255,255,.85)}
+.mp-msg{margin:8px 0 0;font-weight:500}
+@media(max-width:700px){.lbwrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:400px){.pod .trophy{width:44px;height:44px}.pod.p1 .trophy{width:58px;height:58px}.pod .pn{font-size:12.5px}.podium{gap:6px}.pod{padding:10px 4px 12px}}
