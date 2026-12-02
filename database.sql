@@ -577,3 +577,7 @@ end $$;
 revoke execute on function admin_allow_retake(uuid,uuid) from public, anon, authenticated;
 grant execute on function admin_allow_retake(uuid,uuid) to anon, authenticated;
 -- (admin_competition يعيد أيضاً الحقل resets: عدد مرات الإتاحة لكل مشارك)
+
+-- ---------- الإصدار 4: الترتيب بالإجابات الصحيحة ثم الأسبق في إنهاء المسابقة ----------
+-- _rank و comp_leaderboard و admin_competition و admin_all_results صارت ترتّب:
+--   order by score desc, finished_at asc
