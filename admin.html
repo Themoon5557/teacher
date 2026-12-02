@@ -9,10 +9,10 @@
 <link rel="icon" href="emblem.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261202214450">
+<link rel="stylesheet" href="style.css?v=20261202215749">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
-<body>
+<body class="wide">
 <header class="top"><div class="in">
   <a class="brand" href="admin.html"><img src="emblem.png" alt=""><span><b>لوحة الإدارة</b><small>تحديات المعلم الملهم</small></span></a>
   <span class="sp"></span>
@@ -28,7 +28,7 @@
     <nav class="nav" id="nav">
       <button data-v="dash" aria-current="true">لوحة المعلومات</button>
       <button data-v="comps">المسابقات</button>
-      <button data-v="teachers">المعلمون</button>
+      <button data-v="teachers">المعلمون <span class="pill red hide" id="reqCount"></span></button>
       <button data-v="account">حسابي</button>
     </nav>
   </div>
@@ -41,6 +41,7 @@
   <!-- لوحة المعلومات -->
   <section id="vDash" class="hide fade">
     <div class="row no-print" style="margin-bottom:14px"><h2 class="sp">نظرة عامة</h2><button id="bDashXl" class="pri">تقرير Excel شامل</button><button id="bDashPr">طباعة</button><button id="bDashRf">تحديث</button></div>
+    <div class="card alert-card hide no-print" id="reqCard" style="margin-bottom:18px"><div class="card-h"><h2>طلبات استعادة كلمة المرور</h2><span class="pill red" id="reqN"></span></div><div id="reqList"></div></div>
     <div class="kpis" id="kpis"></div>
     <div class="grid g21">
       <div class="card"><h2>النشاط في آخر 14 يوماً</h2><div id="chDaily"></div></div>
@@ -128,7 +129,7 @@
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261202214450"></script>
+<script src="app.js?v=20261202215749"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -152,7 +153,24 @@ async function call(fn,args){const r=await rpc(fn,{p_token:S.token,...args});if(
   $('phDate').textContent='تاريخ التقرير: '+new Date().toLocaleString('ar-SA-u-ca-gregory');
   try{await loadDash();show('vDash');renderDash()}catch(e){if(e.message!=='auth')$('vLoad').innerHTML='<div class="card center"><p>تعذّر الاتصال بالخادم.</p><button class="pri" onclick="location.reload()">إعادة المحاولة</button></div>'}
 })();
-async function loadDash(){O=await call('admin_overview',{});if(!$('vDash').classList.contains('hide'))renderDash()}
+async function loadDash(){O=await call('admin_overview',{});if(!$('vDash').classList.contains('hide'))renderDash();loadReqs()}
+/* ====== طلبات استعادة كلمة المرور ====== */
+let REQ=[];
+async function loadReqs(){try{REQ=await call('admin_password_requests',{});}catch(e){return}if(!Array.isArray(REQ))REQ=[];
+  const n=REQ.length;$('reqCount').textContent=n;$('reqCount').classList.toggle('hide',!n);$('reqCard').classList.toggle('hide',!n);$('reqN').textContent=n+' طلب';
+  $('reqList').innerHTML=REQ.map(r=>{const match=r.account_name&&r.account_name.replace(/\s+/g,' ').trim()===r.typed_name.replace(/\s+/g,' ').trim();
+    return `<div class="req"><div class="who"><b>${esc(r.account_name||r.typed_name)}</b> ${match?'':'<span class="pill gold" title="الاسم المكتوب في الطلب">كتب: '+esc(r.typed_name)+'</span>'}<div class="muted small"><span class="l">${esc(r.phone)}</span> • ${esc(r.subject||'')} • ${esc(fmtDateTime(r.created_at))}</div></div><button class="sm pri" data-rq="${r.id}">تعيين كلمة مرور جديدة</button><button class="sm" data-rqx="${r.id}">تجاهل</button></div>`}).join('');
+}
+$('reqList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-rq],[data-rqx]');if(!b)return;
+  if(b.dataset.rqx){if(!confirm2(b))return;await call('admin_resolve_password_request',{p_id:+b.dataset.rqx,p_new_password:null});toast('تم تجاهل الطلب');loadReqs();return}
+  const r=REQ.find(x=>x.id==b.dataset.rq);if(!r)return;
+  modal('كلمة مرور جديدة: '+(r.account_name||r.typed_name),`<form id="fRq"><p class="muted small" style="margin-top:0">تأكد أن الطلب من المعلم نفسه قبل الإرسال، فقد يكتب أي شخص رقم جوال غيره.</p><label for="rqP">كلمة المرور الجديدة</label><input id="rqP" dir="ltr" value="${Math.random().toString().slice(2,8)}"><p class="err" id="rqErr"></p><button class="pri full">حفظ وإرسالها عبر واتساب</button></form>`);
+  $('fRq').onsubmit=async ev=>{ev.preventDefault();const p=$('rqP').value.trim();const x=await call('admin_resolve_password_request',{p_id:r.id,p_new_password:p});if(x.error)return $('rqErr').textContent=x.error;
+    const msg=`السلام عليكم أ. ${r.account_name||r.typed_name}\nكلمة المرور الجديدة لمنصة «تحديات المعلم الملهم»: ${p}\nرابط الدخول: ${location.href.replace(/admin\.html.*$/,'')}\nيمكنك تغييرها من «حسابي» بعد الدخول.`;
+    $('mBody').innerHTML=`<div class="okbox">تم تعيين كلمة المرور الجديدة: <b class="l">${esc(p)}</b></div><a class="btn pri full" target="_blank" rel="noopener" href="https://wa.me/966${esc(r.phone.replace(/^0/,''))}?text=${encodeURIComponent(msg)}">إرسالها للمعلم عبر واتساب</a>`;
+    loadReqs()};
+});
 $('bDashRf').onclick=()=>loadDash().then(()=>toast('تم التحديث'));
 $('bDashPr').onclick=()=>{$('phTitle').textContent='تقرير لوحة المعلومات — تحديات المعلم الملهم';window.print()};
 
