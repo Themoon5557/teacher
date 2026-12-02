@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تحديات المعلم الملهم</title>
+<meta name="theme-color" content="#14301b">
+<link rel="icon" href="emblem.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="teacher.html"><img src="emblem.png" alt=""><span><b>تحديات المعلم الملهم</b><small>مجموعة المشكاة التعليمية</small></span></a>
+  <span class="sp"></span>
+  <button class="sm" id="bAcc">حسابي</button>
+  <button class="sm" id="bOut">خروج</button>
+</div></header>
+
+<!-- الترحيب -->
+<section class="banner" id="banner">
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="in hello">
+    <div>
+      <p class="hi">مرحباً بك</p>
+      <h1 id="hello"></h1>
+      <p class="sub" id="helloSub"></p>
+    </div>
+    <div class="quote qx" aria-live="polite"><div class="qicon" id="qIcon" aria-hidden="true"></div><p id="quote"></p></div>
+  </div>
+</section>
+
+<main class="main">
+  <div id="vLoad"><div class="spin"></div></div>
+
+  <!-- المسابقات -->
+  <section id="vHome" class="hide fade">
+    <h2 class="sec-t">مسابقاتك</h2>
+    <div class="comps" id="comps"></div>
+    <p class="muted small center" id="upd" style="margin-top:14px"></p>
+  </section>
+
+  <!-- قبل البدء -->
+  <section id="vIntro" class="hide fade">
+    <div class="card narrow">
+      <span class="pill" id="iStage"></span>
+      <h2 class="intro-t" id="iTitle"></h2>
+      <div class="facts"><span><b id="iCount"></b> سؤالاً</span><span><b id="iTime"></b> ثانية لكل سؤال</span><span><b>1</b> محاولة</span></div>
+      <div class="guide">
+        <h3>قبل أن تبدأ، اقرأ هذه الإرشادات</h3>
+        <ol>
+          <li><b>اختر الوقت والمكان المناسبين:</b> مكان هادئ واتصال إنترنت مستقر.</li>
+          <li><b>لكل سؤال دقيقة واحدة</b> تبدأ لحظة ظهوره.</li>
+          <li><b>العدّاد لا يتوقف ولا يُعاد:</b> تحديث الصفحة أو الخروج منها لا يعيد الوقت.</li>
+          <li><b>إجابتك نهائية بمجرد الضغط عليها،</b> ولا رجوع لسؤال سابق.</li>
+          <li><b>لديك محاولة واحدة فقط،</b> ولا تُعاد إلا بقرار من إدارة المسابقات.</li>
+          <li><b>الترتيب</b> بعدد الإجابات الصحيحة، ثم بالوقت الأقل.</li>
+        </ol>
+      </div>
+      <label class="switch agree"><input type="checkbox" id="iAgree"> قرأت الإرشادات وأنا مستعد للبدء</label>
+      <div class="row btns"><button class="pri" id="bGo" disabled>ابدأ الآن</button><button id="bBack">رجوع</button></div>
+      <p class="err" id="iErr"></p>
+    </div>
+  </section>
+
+  <!-- السؤال -->
+  <section id="vQuiz" class="hide">
+    <div class="quiz">
+      <div class="card">
+        <div class="qhead"><span id="qn"></span><span class="qsc">صحيحة: <b id="score">0</b></span></div>
+        <div class="prog"><i id="prog"></i></div>
+        <h2 class="qt" id="qt"></h2>
+        <div class="opts" id="opts"></div>
+        <p class="err" id="qErr" role="alert"></p>
+      </div>
+      <aside class="side">
+        <div class="ring" id="ring">
+          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#e3eadf" stroke-width="10"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
+          <div class="t"><div><b id="sec">60</b><small>ثانية</small></div></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- النتيجة -->
+  <section id="vDone" class="hide fade">
+    <div class="card narrow result">
+      <div class="medal" id="dRank"></div>
+      <p class="muted" style="margin:0" id="dRankTxt"></p>
+      <div class="big" id="dScore"></div>
+      <p class="muted" id="dTime" style="margin:4px 0 12px"></p>
+      <span class="pill gold" id="dMsg" style="font-size:15px;padding:6px 16px"></span>
+      <div class="qicon done-ic" id="dIcon" aria-hidden="true"></div>
+      <p class="done-q" id="dQuote"></p>
+      <div class="row btns" style="justify-content:center"><button class="pri" id="bHome">العودة إلى مسابقاتي</button><button id="bDLb">لوحة الشرف</button></div>
+    </div>
+  </section>
+</main>
+<footer class="ft">© مجموعة المشكاة التعليمية — تعليم… وأكثر<span class="by" dir="ltr">By: MOHAMED ELKHOULI</span></footer>
+
+<div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
+
+<script src="app.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+let S=null,H=null,cur=null,q=null,deadline=0,timer=null,busy=false,limitMs=60000,poll=null,lastDone=null;
+const VIEWS=['vLoad','vHome','vIntro','vQuiz','vDone'];
+function show(v){VIEWS.forEach(x=>$(x).classList.toggle('hide',x!==v));$('banner').classList.toggle('hide',v!=='vHome'&&v!=='vLoad');window.scrollTo({top:0})}
+$('bOut').onclick=()=>Session.logout();
+
+(async()=>{
+  S=await requireRole('teacher');if(!S)return;
+  aiBackground($('bg'),{density:.00012});rotateQuotes($('quote'),10000,$('qIcon'));
+  try{await loadHome()}catch(e){return}
+  const live=H.competitions.find(c=>c.my&&c.my.status==='in_progress');
+  if(live){cur=live;toast('لديك مسابقة لم تكتمل، نكمل من حيث توقفت');enterQuiz()}else show('vHome');
+  // تحديث الترتيب تلقائياً كل 30 ثانية
+  poll=setInterval(()=>{if(!$('vHome').classList.contains('hide')&&!document.hidden)loadHome().catch(()=>{})},30000);
+})();
+
+async function call(fn,args){const r=await rpc(fn,{p_token:S.token,...args});if(r&&r.error==='auth'){Session.set(null);location.replace('index.html');throw new Error('auth')}return r}
+
+// يحفظ آخر ترتيب مختلف ليُظهر للمعلم إن تقدّم أو تراجع منذ آخر تغيير
+function prevRank(id,r){let m={};try{m=JSON.parse(localStorage.getItem('mq_ranks'))||{}}catch(e){}const s=m[id]||{};
+  if(s.r!==r){m[id]={r,p:s.r??null};try{localStorage.setItem('mq_ranks',JSON.stringify(m))}catch(e){}return s.r??null}return s.p??null}
+
+async function loadHome(){
+  try{H=await call('teacher_home',{})}catch(e){if(e.message!=='auth')$('vLoad').innerHTML='<div class="card center"><p>تعذّر الاتصال بالخادم.</p><button class="pri" onclick="location.reload()">إعادة المحاولة</button></div>';throw e}
+  const u=H.user;S.user=u;
+  $('hello').textContent='أ. '+u.name;
+  $('helloSub').textContent=[u.subject,u.stage?'المرحلة '+u.stage:''].filter(Boolean).join(' • ');
+  $('comps').innerHTML=H.competitions.map(card).join('')||'<div class="card empty" style="grid-column:1/-1"><img src="emblem.png" alt="">لا توجد مسابقات متاحة لك الآن. ترقّب التحديات القادمة.</div>';
+  $('upd').textContent='يتحدّث ترتيبك تلقائياً • آخر تحديث '+new Date().toLocaleTimeString('ar-SA-u-ca-gregory',{hour:'2-digit',minute:'2-digit'});
+}
+function card(c){
+  const m=c.my,done=m&&m.status==='done';
+  const st=c.available?'<span class="pill ok">مفتوحة</span>':c.status==='closed'?'<span class="pill grey">منتهية</span>':(c.starts_at&&new Date(c.starts_at)>new Date()?'<span class="pill gold">تبدأ '+esc(fmtDateTime(c.starts_at))+'</span>':'<span class="pill grey">مغلقة</span>');
+  let body='',foot='';
+  if(done){
+    const p=prevRank(c.id,m.rank);let ch='';
+    if(p!=null&&p!==m.rank)ch=m.rank<p?'<span class="chg up">▲ تقدّمت '+(p-m.rank)+'</span>':'<span class="chg down">▼ تراجعت '+(m.rank-p)+'</span>';
+    body=`<div class="myrank"><div class="rk-badge ${m.rank<=3?'top':''}"><small>ترتيبك</small><b>${m.rank}</b></div><div><div class="rk-of">من <b>${c.participants}</b> ${c.participants===1?'مشارك':'مشاركين'}</div><div class="muted small">درجتك <span class="l">${m.score} / ${m.total}</span> • الوقت ${fmtTime(m.total_ms)}</div>${ch}</div></div>`;
+    foot=`<button class="sm" data-lb="${c.id}">لوحة الشرف</button>`+(c.status==='closed'?`<button class="sm" data-rv="${m.id}">مراجعة إجاباتي</button>`:'');
+  }else if(m)foot=`<button class="pri full" data-go="${c.id}">أكمل المسابقة</button>`;
+  else if(c.available)foot=`<button class="pri full" data-go="${c.id}" ${c.q_count?'':'disabled'}>ابدأ المسابقة</button>`;
+  else foot=c.participants?`<button class="sm" data-lb="${c.id}">لوحة الشرف</button>`:'';
+  return `<article class="comp ${c.available&&!done?'live':''}"><div class="meta">${st}<span class="muted small">${c.q_count} سؤال • دقيقة لكل سؤال</span></div><h3>${esc(c.title)}</h3>${!done&&c.description?`<p>${esc(c.description)}</p>`:''}${body}${foot?`<div class="foot">${foot}</div>`:''}</article>`;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-go],[data-lb],[data-rv]');if(!b)return;
+  if(b.dataset.go){cur=H.competitions.find(c=>c.id==b.dataset.go);if(cur.my)enterQuiz();else intro()}
+  if(b.dataset.lb)leaderboard(+b.dataset.lb);
+  if(b.dataset.rv)review(b.dataset.rv);
+});
+
+/* ===== نافذة ===== */
+function modal(t,html){$('mTitle').textContent=t;$('mBody').innerHTML=html;$('modal').classList.remove('hide')}
+function closeModal(){$('modal').classList.add('hide')}
+$('mClose').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+function lbTable(rows){return rows.length?'<table class="lb"><tbody>'+rows.map(x=>`<tr class="${x.rank==1?'r1':''} ${x.me?'me':''}"><td class="rk">${x.rank}</td><td>${esc(x.name)}${x.me?' <span class="pill gold">أنت</span>':''}<div class="muted small">${esc(x.subject)}</div></td><td class="n"><span class="l">${x.score} / ${x.total}</span><div class="muted small">${fmtTime(x.total_ms)}</div></td></tr>`).join('')+'</tbody></table>':'<p class="muted">لا توجد نتائج بعد.</p>'}
+async function leaderboard(id){modal('لوحة الشرف','<div class="spin"></div>');try{const r=await call('comp_leaderboard',{p_comp:id});$('mTitle').textContent='لوحة الشرف';$('mBody').innerHTML=`<p class="muted small" style="margin:0 0 8px">${esc(r.title)} • أفضل 10</p>`+lbTable(r.rows)}catch(x){$('mBody').textContent='تعذّر التحميل'}}
+async function review(id){modal('مراجعة إجاباتي','<div class="spin"></div>');try{const r=await call('my_review',{p_attempt:id});if(r.error)return $('mBody').textContent=r.error;
+  $('mBody').innerHTML=r.items.map((it,i)=>`<div class="qitem"><b>${i+1}. ${esc(it.body)}</b> ${it.ok?'<span class="pill ok">صحيحة</span>':it.choice==null?'<span class="pill red">انتهى الوقت</span>':'<span class="pill red">خاطئة</span>'}<ol>${it.options.map((o,k)=>`<li class="${k===it.correct?'c':''}" style="${k===it.choice&&!it.ok?'color:var(--red);text-decoration:line-through':''}">${esc(o)}${k===it.correct?' ✔':''}</li>`).join('')}</ol></div>`).join('')}catch(x){$('mBody').textContent='تعذّر التحميل'}}
+
+/* ===== حسابي ===== */
+$('bAcc').onclick=()=>{const u=H.user;
+  modal('حسابي',`<form id="fProf"><label for="pName">الاسم الثلاثي</label><input id="pName" maxlength="80" value="${esc(u.name)}"><label>رقم الجوال</label><input dir="ltr" disabled value="${esc(u.login)}"><div class="two"><div><label for="pStage">المرحلة</label><select id="pStage">${['المتوسطة','الثانوية','المتوسطة والثانوية'].map(s=>`<option ${s===u.stage?'selected':''}>${s}</option>`).join('')}</select></div><div><label for="pSub">التخصص</label><input id="pSub" maxlength="60" value="${esc(u.subject)}"></div></div><p class="err" id="pErr"></p><button class="pri full">حفظ البيانات</button></form>
+  <details style="margin-top:16px"><summary>تغيير كلمة المرور</summary><form id="fPw"><label for="wOld">كلمة المرور الحالية</label><input id="wOld" type="password" dir="ltr" placeholder="الحالية"><label for="wNew">الجديدة</label><input id="wNew" type="password" dir="ltr" placeholder="6 أحرف أو أرقام على الأقل"><p class="err" id="wErr"></p><button class="pri full">تغيير كلمة المرور</button></form></details>`);
+  $('fProf').onsubmit=async e=>{e.preventDefault();try{const r=await call('update_profile',{p_name:$('pName').value,p_stage:$('pStage').value,p_subject:$('pSub').value});if(r.error)return $('pErr').textContent=r.error;toast('تم حفظ بياناتك');closeModal();loadHome()}catch(x){}};
+  $('fPw').onsubmit=async e=>{e.preventDefault();if($('wNew').value.length<6)return $('wErr').textContent='كلمة المرور الجديدة 6 أحرف على الأقل';try{const r=await call('change_password',{p_old:$('wOld').value,p_new:$('wNew').value});if(r.error)return $('wErr').textContent=r.error;toast('تم تغيير كلمة المرور');closeModal()}catch(x){}};
+};
+
+/* ===== المسابقة ===== */
+function intro(){
+  $('iStage').textContent=cur.stage_target==='الكل'?'جميع المراحل':'المرحلة '+cur.stage_target;$('iTitle').textContent=cur.title;
+  $('iCount').textContent=cur.q_count;$('iTime').textContent=cur.time_limit;$('iErr').textContent='';
+  $('iAgree').checked=false;$('bGo').disabled=true;show('vIntro');
+}
+$('iAgree').onchange=()=>{$('bGo').disabled=!$('iAgree').checked};
+$('bBack').onclick=()=>show('vHome');
+$('bGo').onclick=async()=>{
+  if(!$('iAgree').checked)return;$('bGo').disabled=true;$('iErr').textContent='';
+  try{const r=await call('start_attempt',{p_comp:cur.id});if(r.error){$('iErr').textContent=r.error;return}cur.my={id:r.attempt_id,status:r.status};enterQuiz()}catch(x){$('iErr').textContent='تعذّر الاتصال، حاول مرة أخرى'}
+  finally{$('bGo').disabled=!$('iAgree').checked}
+};
+function enterQuiz(){limitMs=cur.time_limit*1000;show('vQuiz');next()}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+async function next(tries=0){
+  stop();busy=true;$('qErr').textContent='';
+  try{const r=await call('next_question',{p_attempt:cur.my.id});
+    if(r.error){toast(r.error,true);await loadHome();show('vHome');return}
+    if(r.done)return finish(r);
+    q=r;limitMs=r.time_limit*1000;render();
+  }catch(e){if(e.message==='auth')return;if(tries<4){$('qErr').textContent='جارٍ إعادة الاتصال…';setTimeout(()=>next(tries+1),1500*(tries+1))}else $('qErr').textContent='انقطع الاتصال. حدّث الصفحة للمتابعة، العدّاد مستمر.'}
+}
+function render(){
+  busy=false;
+  $('qn').textContent='السؤال '+(q.index+1)+' من '+q.total;
+  $('prog').style.width=(q.index/q.total*100)+'%';
+  $('qt').textContent=q.body;$('score').textContent=q.score;
+  $('opts').innerHTML=shuffle([0,1,2,3]).map((o,i)=>`<button class="opt" data-o="${o}"><span class="k">${LET[i]}</span><span>${esc(q.options[o])}</span></button>`).join('');
+  deadline=performance.now()+q.remaining_ms;tick();timer=setInterval(tick,200);
+}
+function tick(){
+  const left=Math.max(0,deadline-performance.now());
+  $('sec').textContent=Math.ceil(left/1000);$('arc').style.strokeDashoffset=326.7*(1-left/limitMs);$('ring').classList.toggle('warn',left<=10000);
+  if(left<=0&&!busy){busy=true;stop();for(const b of $('opts').children)b.disabled=true;$('qErr').textContent='انتهى وقت السؤال';setTimeout(()=>next(),1200)}
+}
+function stop(){if(timer){clearInterval(timer);timer=null}}
+$('opts').addEventListener('click',async e=>{
+  const b=e.target.closest('.opt');if(!b||busy)return;
+  busy=true;stop();const c=+b.dataset.o;for(const x of $('opts').children)x.disabled=true;b.classList.add('pick');
+  try{const r=await call('submit_answer',{p_attempt:cur.my.id,p_question:q.id,p_choice:c});
+    if(r.error){next();return}
+    for(const x of $('opts').children){const v=+x.dataset.o;if(v===r.correct)x.classList.add('right');else if(v===c)x.classList.add('wrong')}
+    $('score').textContent=r.score;setTimeout(()=>next(),1300);
+  }catch(err){if(err.message!=='auth'){$('qErr').textContent='تعذّر إرسال الإجابة، جارٍ المحاولة…';setTimeout(()=>next(),1500)}}
+});
+async function finish(r){
+  stop();lastDone=r.competition_id;show('vDone');
+  const p=r.total?r.score/r.total:0;
+  await loadHome().catch(()=>{});
+  const c=H&&H.competitions.find(x=>x.id===r.competition_id),n=c?c.participants:null;
+  $('dRank').textContent=r.rank||'—';$('dRankTxt').textContent='ترتيبك الحالي'+(n?' من '+n+' '+(n===1?'مشارك':'مشاركين'):'');
+  $('dScore').textContent=r.score+' / '+r.total;$('dTime').textContent='الوقت الكلي '+fmtTime(r.total_ms);
+  $('dMsg').textContent=p>=.9?'أداء متميز، أحسنت!':p>=.75?'أداء رائع':p>=.5?'أداء جيد، واصل التقدّم':'شكراً لمشاركتك';
+  const qq=QUOTES[Math.floor(Math.random()*QUOTES.length)];$('dIcon').innerHTML=ICONS[qq.i];$('dQuote').textContent=qq.t;
+}
+$('bHome').onclick=()=>{show('vHome');loadHome().catch(()=>{})};
+$('bDLb').onclick=()=>leaderboard(lastDone);
+}
+</script>
+</body>
+</html>

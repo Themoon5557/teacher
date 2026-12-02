@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة الإدارة | تحديات المعلم الملهم</title>
+<meta name="theme-color" content="#14301b">
+<link rel="icon" href="emblem.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="brand" href="admin.html"><img src="emblem.png" alt=""><span><b>لوحة الإدارة</b><small>تحديات المعلم الملهم</small></span></a>
+  <span class="sp"></span>
+  <div class="user"><span class="avatar" id="av" style="background:var(--red)"></span><span class="nm"><b id="uName" style="display:block;line-height:1.2"></b><small class="muted">مسؤول</small></span></div>
+  <button class="sm" id="bOut">خروج</button>
+</div></header>
+
+<section class="banner">
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="in">
+    <h1 id="hello">لوحة الإدارة</h1>
+    <p style="margin:4px 0 0;opacity:.85">المسابقات والمعلمون والتقارير في مكان واحد</p>
+    <nav class="nav" id="nav">
+      <button data-v="dash" aria-current="true">لوحة المعلومات</button>
+      <button data-v="comps">المسابقات</button>
+      <button data-v="teachers">المعلمون</button>
+      <button data-v="account">حسابي</button>
+    </nav>
+  </div>
+</section>
+
+<main class="main">
+  <div class="print-head"><img src="logo.png" alt=""><div><h2 id="phTitle">تقرير تحديات المعلم الملهم</h2><div class="muted" id="phDate"></div></div></div>
+  <div id="vLoad"><div class="spin"></div></div>
+
+  <!-- لوحة المعلومات -->
+  <section id="vDash" class="hide fade">
+    <div class="row no-print" style="margin-bottom:14px"><h2 class="sp">نظرة عامة</h2><button id="bDashXl" class="pri">تقرير Excel شامل</button><button id="bDashPr">طباعة</button><button id="bDashRf">تحديث</button></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid g21">
+      <div class="card"><h2>النشاط في آخر 14 يوماً</h2><div id="chDaily"></div></div>
+      <div class="card"><h2>توزيع الدرجات</h2><div id="chScore" class="bars"></div></div>
+    </div>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card"><h2 style="margin-bottom:10px">المعلمون حسب المرحلة</h2><div id="chStage"></div></div>
+      <div class="card"><h2>أكثر التخصصات مشاركة</h2><div id="chSub" class="bars"></div></div>
+    </div>
+    <div class="card"><div class="card-h"><h2>أداء المسابقات</h2></div><div class="scroll" id="tComps"></div></div>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card"><h2 style="margin-bottom:8px">أفضل 10 معلمين</h2><div class="scroll" id="tTop"></div></div>
+      <div class="card"><h2 style="margin-bottom:8px">آخر المشاركات</h2><div class="scroll" id="tRecent"></div></div>
+    </div>
+  </section>
+
+  <!-- المسابقات -->
+  <section id="vComps" class="hide fade">
+    <div class="row" style="margin-bottom:14px"><h2 class="sp">المسابقات</h2><button class="pri" id="bNew">+ مسابقة جديدة</button></div>
+    <div class="comps" id="compList"></div>
+  </section>
+
+  <!-- مسابقة واحدة -->
+  <section id="vComp" class="hide fade">
+    <div class="row no-print" style="margin-bottom:12px"><button class="sm" id="bBackC">→ كل المسابقات</button><span class="sp"></span><span id="cBadge"></span></div>
+    <h2 style="font-size:28px;margin-bottom:12px" id="cTitle"></h2>
+    <div class="row no-print" style="margin-bottom:16px" id="cTabs">
+      <button class="sm" data-ct="res">النتائج والتقارير</button>
+      <button class="sm" data-ct="qs">الأسئلة</button>
+      <button class="sm" data-ct="set">الإعدادات</button>
+    </div>
+
+    <div id="ctRes">
+      <div class="row no-print" style="margin-bottom:12px"><input id="rSearch" placeholder="بحث بالاسم أو الجوال أو التخصص" style="flex:1 1 220px;width:auto"><select id="rStage" style="width:auto"><option value="">كل المراحل</option><option>المتوسطة</option><option>الثانوية</option><option>المتوسطة والثانوية</option></select><button class="pri" id="bCompXl">Excel</button><button id="bCompPr">طباعة</button><button id="bCompRf">تحديث</button></div>
+      <div class="kpis" id="cKpis"></div>
+      <div class="card"><h2 style="margin-bottom:8px">ترتيب المشاركين</h2><div class="scroll" id="cTable"></div></div>
+      <div class="card"><h2>تحليل الأسئلة</h2><p class="muted small" style="margin:2px 0 6px">نسبة الإجابة الصحيحة لكل سؤال، والأحمر أقل من 50%.</p><div id="cQs" class="bars wide"></div></div>
+    </div>
+
+    <div id="ctQs" class="hide">
+      <div class="grid g12">
+        <div>
+          <form class="card" id="fQ">
+            <h2 id="fQTitle">إضافة سؤال</h2>
+            <label for="qBody">نص السؤال</label><textarea id="qBody" rows="3"></textarea>
+            <label>الخيارات، واضغط الدائرة بجانب الإجابة الصحيحة</label><div id="qOpts"></div>
+            <label class="switch"><input type="checkbox" id="qAct" checked> السؤال مفعّل</label>
+            <p class="err" id="qErr"></p>
+            <div class="row"><button class="pri" id="bSaveQ">حفظ السؤال</button><button type="button" class="hide" id="bCancelQ">إلغاء التعديل</button></div>
+          </form>
+          <div class="card">
+            <h2>استيراد مجموعة أسئلة</h2>
+            <p class="muted small">سطر للسؤال، ثم أربعة أسطر للخيارات، وعلامة * قبل الإجابة الصحيحة، وسطر فارغ بين كل سؤالين.</p>
+            <textarea id="imp" rows="9" placeholder="ما أعلى مستوى في تصنيف بلوم المعدَّل؟&#10;التقويم&#10;التطبيق&#10;*الإبداع&#10;التحليل"></textarea>
+            <p class="err" id="iErr"></p>
+            <button class="pri" id="bImp">معاينة واستيراد</button>
+          </div>
+        </div>
+        <div class="card"><div class="card-h"><h2>بنك الأسئلة</h2><span class="pill" id="qCount"></span></div><div id="qList"></div></div>
+      </div>
+    </div>
+
+    <div id="ctSet" class="hide"></div>
+  </section>
+
+  <!-- المعلمون -->
+  <section id="vTeachers" class="hide fade">
+    <div class="row no-print" style="margin-bottom:14px"><h2 class="sp">المعلمون والحسابات</h2><button class="pri" id="bAddUser">+ إضافة حساب</button><button id="bTXl">Excel</button><button id="bTPr">طباعة</button></div>
+    <div class="card">
+      <div class="row no-print" style="margin-bottom:12px"><input id="tSearch" placeholder="بحث بالاسم أو الجوال أو التخصص" style="flex:1 1 220px;width:auto"><select id="tStage" style="width:auto"><option value="">كل المراحل</option><option>المتوسطة</option><option>الثانوية</option><option>المتوسطة والثانوية</option></select><select id="tRole" style="width:auto"><option value="">كل الحسابات</option><option value="teacher">معلمون</option><option value="admin">مسؤولون</option></select></div>
+      <div class="scroll" id="tTeachers"></div>
+    </div>
+  </section>
+
+  <!-- حسابي -->
+  <section id="vAccount" class="hide fade">
+    <div class="grid g2">
+      <form class="card" id="fProf"><h2>بياناتي</h2><label for="aName">الاسم</label><input id="aName"><label for="aLogin">اسم الدخول</label><input id="aLogin" disabled dir="ltr"><p class="err" id="aErr"></p><button class="pri">حفظ</button></form>
+      <form class="card" id="fPw"><h2>تغيير كلمة المرور</h2><label for="wOld">الحالية</label><input id="wOld" type="password" dir="ltr"><label for="wNew">الجديدة (6 أحرف على الأقل)</label><input id="wNew" type="password" dir="ltr"><label for="wNew2">تأكيدها</label><input id="wNew2" type="password" dir="ltr"><p class="err" id="wErr"></p><button class="pri">تغيير</button></form>
+    </div>
+    <div class="card"><h2>رابط المنصة للمعلمين</h2><p class="muted" id="link" style="word-break:break-all"></p><button id="bCopy">نسخ الرابط</button></div>
+  </section>
+</main>
+<footer class="ft">© مجموعة المشكاة التعليمية — تعليم… وأكثر<span class="by" dir="ltr">By: MOHAMED ELKHOULI</span></footer>
+
+<div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
+
+<script src="app.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+let S=null,O=null,C=null,T=null,compId=null,editQ=null,ctab='res';
+const STAGES=['المتوسطة','الثانوية','المتوسطة والثانوية'];
+const VIEWS=['vLoad','vDash','vComps','vComp','vTeachers','vAccount'];
+const STATUS={draft:['مسودة','grey'],open:['مفتوحة','ok'],closed:['منتهية','red']};
+function show(v){VIEWS.forEach(x=>$(x).classList.toggle('hide',x!==v));document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-current',v==='v'+cap(b.dataset.v)||(v==='vComp'&&b.dataset.v==='comps')));window.scrollTo({top:0})}
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+$('bOut').onclick=()=>Session.logout();
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+async function go(v){if(v==='dash'){show('vDash');renderDash();loadDash()}if(v==='comps'){show('vComps');await loadDash();renderComps()}if(v==='teachers'){show('vTeachers');loadTeachers()}if(v==='account'){show('vAccount');$('aName').value=S.user.name;$('aLogin').value=S.user.login}}
+
+async function call(fn,args){const r=await rpc(fn,{p_token:S.token,...args});if(r&&r.error==='auth'){Session.set(null);location.replace('index.html');throw new Error('auth')}return r}
+
+(async()=>{
+  S=await requireRole('admin');if(!S)return;
+  aiBackground($('bg'),{density:.00012});
+  $('av').textContent=S.user.name.trim()[0];$('uName').textContent=S.user.name;$('hello').textContent='مرحباً، '+S.user.name.split(' ')[0];
+  $('link').textContent=location.href.replace(/admin\.html.*$/,'');
+  $('phDate').textContent='تاريخ التقرير: '+new Date().toLocaleString('ar-SA-u-ca-gregory');
+  try{await loadDash();show('vDash');renderDash()}catch(e){if(e.message!=='auth')$('vLoad').innerHTML='<div class="card center"><p>تعذّر الاتصال بالخادم.</p><button class="pri" onclick="location.reload()">إعادة المحاولة</button></div>'}
+})();
+async function loadDash(){O=await call('admin_overview',{});if(!$('vDash').classList.contains('hide'))renderDash()}
+$('bDashRf').onclick=()=>loadDash().then(()=>toast('تم التحديث'));
+$('bDashPr').onclick=()=>{$('phTitle').textContent='تقرير لوحة المعلومات — تحديات المعلم الملهم';window.print()};
+
+/* ====== رسوم ====== */
+function bars(list,max,cls){max=max||Math.max(1,...list.map(x=>x.v));return list.map(x=>`<div class="b"><span title="${esc(x.k)}">${esc(x.k)}</span><div class="tr"><i class="${x.c||cls||''}" style="width:${Math.round(x.v/max*100)}%"></i></div><em>${esc(x.t??x.v)}</em></div>`).join('')||'<p class="muted">لا توجد بيانات بعد.</p>'}
+function donut(list){const tot=list.reduce((s,x)=>s+x.v,0);if(!tot)return '<p class="muted">لا توجد بيانات بعد.</p>';const cols=['#2f6b35','#c99a2e','#b81f2a','#7aa86a','#8a6510'];let a=0;
+  const seg=list.map((x,i)=>{const f=x.v/tot,l=2*Math.PI*40,d=f*l;const s=`<circle r="40" cx="60" cy="60" fill="none" stroke="${cols[i%5]}" stroke-width="18" stroke-dasharray="${d} ${l-d}" stroke-dashoffset="${-a}" transform="rotate(-90 60 60)"/>`;a+=d;return s}).join('');
+  return `<div class="donut"><svg viewBox="0 0 120 120">${seg}<text x="60" y="58" text-anchor="middle" font-size="22" font-weight="700" font-family="Readex Pro" fill="#17201a">${tot}</text><text x="60" y="76" text-anchor="middle" font-size="11" fill="#5d6b60">معلم</text></svg><ul>${list.map((x,i)=>`<li><i style="background:${cols[i%5]}"></i>${esc(x.k||'غير محدد')} <b>${x.v}</b> <span class="muted">(${Math.round(x.v/tot*100)}%)</span></li>`).join('')}</ul></div>`}
+function daily(d){const m=Math.max(1,...d.map(x=>Math.max(x.signups,x.done)));
+  return `<div class="cols">${d.map(x=>`<div class="c" title="${x.d}: ${x.signups} تسجيل، ${x.done} مشاركة"><div style="display:flex;gap:2px;align-items:flex-end;height:100%;width:100%;justify-content:center"><i style="height:${x.done/m*100}%"></i><i class="s" style="height:${x.signups/m*100}%"></i></div></div>`).join('')}</div><div class="xl">${d.map((x,i)=>`<span>${i%2?'':x.d.slice(8)+'/'+x.d.slice(5,7)}</span>`).join('')}</div><div class="legend"><span><i></i>مشاركات مكتملة</span><span><i class="s"></i>حسابات جديدة</span></div>`}
+
+function renderDash(){
+  if(!O)return;const k=O.kpi;
+  $('kpis').innerHTML=[[k.teachers,'معلم مسجّل',''],[k.active_teachers,'معلم شارك فعلياً',''],[k.competitions,'مسابقة ('+k.open+' مفتوحة)','gold'],[k.done,'مشاركة مكتملة',''],[k.in_progress,'قيد الإجابة الآن','red'],[k.avg_pct!=null?k.avg_pct+'%':'—','متوسط الدرجات','gold'],[k.avg_ms?fmtTime(k.avg_ms):'—','متوسط وقت المسابقة',''],[k.questions,'سؤال في البنك','']].map(x=>`<div class="kpi ${x[2]}"><b class="num">${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  $('chDaily').innerHTML=daily(O.daily);
+  const sd=O.score_dist||[0,0,0,0];
+  $('chScore').innerHTML=bars([{k:'أقل من 50%',v:sd[0],c:'red'},{k:'50% – 69%',v:sd[1],c:'gold'},{k:'70% – 89%',v:sd[2]},{k:'90% فأكثر',v:sd[3]}]);
+  $('chStage').innerHTML=donut(O.stage_dist.map(x=>({k:x.stage,v:x.n})));
+  $('chSub').innerHTML=bars(O.subject_dist.map(x=>({k:x.subject||'غير محدد',v:x.n})));
+  $('tComps').innerHTML=O.competitions.length?'<table class="stack"><thead><tr><th>المسابقة</th><th>الحالة</th><th>الفئة</th><th>الأسئلة</th><th>المشاركون</th><th>أكملوا</th><th>متوسط الدرجات</th><th></th></tr></thead><tbody>'+O.competitions.map(c=>`<tr><td><b>${esc(c.title)}</b></td><td>${badge(c)}</td><td>${esc(c.stage_target)}</td><td class="n">${c.q_count}</td><td class="n">${c.participants}</td><td class="n">${c.done}</td><td class="n">${c.avg_pct!=null?c.avg_pct+'%':'—'}</td><td class="no-print"><button class="sm" data-open="${c.id}">فتح</button></td></tr>`).join('')+'</tbody></table>':'<p class="muted">لا توجد مسابقات بعد.</p>';
+  $('tTop').innerHTML=O.top.length?'<table><thead><tr><th>#</th><th>المعلم</th><th>مسابقات</th><th>صحيحة</th><th>المتوسط</th></tr></thead><tbody>'+O.top.map((x,i)=>`<tr class="${i?'':'r1'}"><td class="rk">${i+1}</td><td>${esc(x.name)}<div class="muted small">${esc(x.subject)} • ${esc(x.stage)}</div></td><td class="n">${x.comps}</td><td class="n">${x.correct}</td><td class="n">${x.avg_pct}%</td></tr>`).join('')+'</tbody></table>':'<p class="muted">لا توجد مشاركات بعد.</p>';
+  $('tRecent').innerHTML=O.recent.length?'<table><thead><tr><th>المعلم</th><th>المسابقة</th><th>الدرجة</th><th>الوقت</th></tr></thead><tbody>'+O.recent.map(x=>`<tr><td>${esc(x.name)}</td><td class="small">${esc(x.title)}</td><td class="n"><span class="l">${x.score} / ${x.total}</span></td><td class="n small">${esc(fmtDateTime(x.finished_at))}</td></tr>`).join('')+'</tbody></table>':'<p class="muted">لا توجد مشاركات بعد.</p>';
+}
+function badge(c){const s=c.status==='open'&&!c.available?['مجدولة','gold']:STATUS[c.status];return `<span class="pill ${s[1]}">${s[0]}</span>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openComp(+b.dataset.open)});
+
+/* ====== المسابقات ====== */
+function renderComps(){
+  $('compList').innerHTML=O.competitions.map(c=>`<article class="comp ${c.available?'live':''}"><div class="meta">${badge(c)}<span class="pill">${esc(c.stage_target==='الكل'?'جميع المراحل':c.stage_target)}</span></div><h3>${esc(c.title)}</h3><div class="meta small muted"><span>${c.q_count} سؤال</span>•<span>${c.participants} مشارك</span>•<span>متوسط ${c.avg_pct!=null?c.avg_pct+'%':'—'}</span></div><div class="foot"><button class="pri sm" data-open="${c.id}">إدارة</button><span class="muted small">${esc(fmtDate(c.created_at))}</span></div></article>`).join('')||'<div class="card empty" style="grid-column:1/-1"><img src="emblem.png" alt="">لا توجد مسابقات. أنشئ أول مسابقة.</div>';
+}
+$('bNew').onclick=()=>{compId=null;C={competition:{title:'',description:'',stage_target:'الكل',time_limit:60,max_questions:20,status:'draft',starts_at:null,ends_at:null},questions:[],attempts:[]};show('vComp');$('cTitle').textContent='مسابقة جديدة';$('cBadge').innerHTML='';$('cTabs').classList.add('hide');ctab='set';renderCTab()};
+$('bBackC').onclick=()=>go('comps');
+async function openComp(id){compId=id;show('vComp');$('cTabs').classList.remove('hide');$('cTitle').textContent='…';await loadComp();ctab=C.attempts.length?'res':(C.questions.length?'res':'qs');renderCTab()}
+async function loadComp(){C=await call('admin_competition',{p_id:compId});$('cTitle').textContent=C.competition.title;$('cBadge').innerHTML=badge({...C.competition,available:C.competition.status==='open'&&(!C.competition.starts_at||new Date(C.competition.starts_at)<=new Date())&&(!C.competition.ends_at||new Date(C.competition.ends_at)>=new Date())})}
+document.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{ctab=b.dataset.ct;renderCTab()});
+function renderCTab(){
+  document.querySelectorAll('[data-ct]').forEach(b=>b.classList.toggle('pri',b.dataset.ct===ctab));
+  $('ctRes').classList.toggle('hide',ctab!=='res');$('ctQs').classList.toggle('hide',ctab!=='qs');$('ctSet').classList.toggle('hide',ctab!=='set');
+  if(ctab==='res')renderRes();if(ctab==='qs')renderQs();if(ctab==='set')renderSet();
+}
+$('bCompRf').onclick=async()=>{await loadComp();renderRes();toast('تم التحديث')};
+
+/* --- النتائج --- */
+const qmap=()=>Object.fromEntries(C.questions.map((q,i)=>[q.id,{...q,n:i+1}]));
+function fAtt(){const s=$('rSearch').value.trim().toLowerCase(),st=$('rStage').value;return C.attempts.filter(a=>(!st||a.stage===st)&&(!s||(a.name+' '+a.phone+' '+a.subject).toLowerCase().includes(s)))}
+$('rSearch').oninput=()=>renderRes();$('rStage').onchange=()=>renderRes();
+function renderRes(){
+  const list=fAtt(),done=list.filter(a=>a.status==='done'),qm=qmap();
+  const avg=done.length?Math.round(done.reduce((s,a)=>s+a.score/a.total,0)/done.length*100):null;
+  const best=done.length?Math.max(...done.map(a=>a.score)):null;
+  $('cKpis').innerHTML=[[list.length,'مشارك',''],[done.length,'أكملوا',''],[list.length-done.length,'قيد الإجابة','red'],[avg!=null?avg+'%':'—','متوسط الدرجات','gold'],[best!=null?best+' / '+done[0].total:'—','أعلى درجة','gold'],[done.length?fmtTime(done.reduce((s,a)=>s+a.total_ms,0)/done.length):'—','متوسط الوقت','']].map(x=>`<div class="kpi ${x[2]}"><b class="num">${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  let rk=0;
+  $('cTable').innerHTML=list.length?'<table class="stack"><thead><tr><th>الترتيب</th><th>المعلم</th><th>الجوال</th><th>المرحلة</th><th>التخصص</th><th>الدرجة</th><th>النسبة</th><th>الوقت</th><th class="no-print"></th></tr></thead><tbody>'+list.map(a=>{const d=a.status==='done';if(d)rk++;
+    const det=a.answers.map(x=>{const q=qm[x.q];return `<li>${x.ok?'<span style="color:var(--ok)">✔</span>':'<span style="color:var(--red)">✘</span>'} س${q?q.n:'?'}: ${esc(q?q.body:'سؤال محذوف')} — ${x.c==null?'<span class="pill red">انتهى الوقت</span>':esc(q?q.options[x.c]:'')} <span class="muted">(${Math.round(x.ms/1000)} ث)</span></li>`}).join('');
+    return `<tr class="${d&&rk===1?'r1':''}"><td class="rk">${d?rk:'—'}</td><td><b>${esc(a.name)}</b> ${d?'':'<span class="pill red">يجيب الآن '+a.current_idx+'/'+a.total+'</span>'}<details><summary>تفاصيل الإجابات</summary><ul class="det">${det||'<li class="muted">لا إجابات بعد</li>'}</ul></details></td><td class="n"><a href="tel:${esc(a.phone)}" class="l">${esc(a.phone)}</a><br><a class="small no-print" href="https://wa.me/966${esc(a.phone.replace(/^0/,''))}" target="_blank" rel="noopener">واتساب</a></td><td>${esc(a.stage)}</td><td>${esc(a.subject)}</td><td class="n"><span class="l"><b>${a.score}</b> / ${a.total}</span></td><td class="n">${Math.round(a.score/a.total*100)}%</td><td class="n">${fmtTime(a.total_ms)}</td><td class="no-print"><button class="sm" data-retake="${esc(a.id)}">إتاحة إعادة المحاولة</button>${a.resets?`<div class="muted small">أُتيحت ${a.resets} مرة</div>`:''}</td></tr>`}).join('')+'</tbody></table><p class="muted small no-print">لا يستطيع المعلم إعادة المسابقة إلا إذا ضغطت «إتاحة إعادة المحاولة». تُحذف محاولته الحالية من الترتيب، وتُحفظ درجته السابقة في سجل الإتاحات.</p>':'<div class="empty"><img src="emblem.png" alt="">لا توجد مشاركات بعد.</div>';
+  const ans=list.flatMap(a=>a.answers);
+  $('cQs').innerHTML=bars(C.questions.map((q,i)=>{const a=ans.filter(x=>x.q===q.id),p=a.length?Math.round(a.filter(x=>x.ok).length/a.length*100):0;return {k:'س'+(i+1)+': '+q.body,v:p,t:a.length?p+'%':'—',c:a.length&&p<50?'red':''}}),100);
+}
+$('cTable').addEventListener('click',async e=>{const b=e.target.closest('[data-retake]');if(!b)return;if(!confirm2(b)){b.textContent='تأكيد الإتاحة؟';return}b.disabled=true;try{const r=await call('admin_allow_retake',{p_attempt:b.dataset.retake});if(r.error){toast(r.error,true);b.disabled=false;return}toast('أُتيحت إعادة المحاولة للمعلم');await loadComp();renderRes()}catch(x){b.disabled=false}});
+function confirm2(b){if(b.dataset.c==='1')return true;b.dataset.c='1';b._t=b.textContent;b.textContent='تأكيد؟';setTimeout(()=>{if(b.isConnected){b.dataset.c='';b.textContent=b._t}},4000);return false}
+$('bCompPr').onclick=()=>{document.querySelectorAll('#cTable details').forEach(d=>d.open=false);$('phTitle').textContent='تقرير نتائج: '+C.competition.title;window.print()};
+
+/* --- الأسئلة --- */
+function optInputs(v=['','','',''],c=-1){$('qOpts').innerHTML=v.map((x,i)=>`<div class="optrow"><input type="radio" name="qc" value="${i}" ${i===c?'checked':''} aria-label="الإجابة الصحيحة ${LET[i]}"><input class="qo" placeholder="الخيار ${LET[i]}" value="${esc(x)}"></div>`).join('')}
+function resetQ(){editQ=null;$('fQTitle').textContent='إضافة سؤال';$('qBody').value='';optInputs();$('qAct').checked=true;$('bCancelQ').classList.add('hide');$('qErr').textContent=''}
+resetQ();$('bCancelQ').onclick=resetQ;
+function renderQs(){
+  $('qCount').textContent=C.questions.filter(q=>q.active).length+' مفعّل من '+C.questions.length+' • يظهر للمعلم '+Math.min(C.competition.max_questions,C.questions.filter(q=>q.active).length);
+  $('qList').innerHTML=C.questions.map((q,i)=>`<div class="qitem ${q.active?'':'off'}"><b>${i+1}. ${esc(q.body)}</b> ${q.active?'':'<span class="pill grey">موقوف</span>'}<ol>${q.options.map((o,k)=>`<li class="${k===q.correct?'c':''}">${esc(o)}${k===q.correct?' ✔':''}</li>`).join('')}</ol><div class="row" style="margin-top:8px"><button class="sm" data-ed="${q.id}">تعديل</button><button class="sm" data-tg="${q.id}">${q.active?'إيقاف':'تفعيل'}</button><button class="sm danger" data-dq="${q.id}">حذف</button></div></div>`).join('')||'<div class="empty"><img src="emblem.png" alt="">لا توجد أسئلة. أضفها من النموذج أو بالاستيراد.</div>';
+}
+$('qList').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const id=+(b.dataset.ed||b.dataset.tg||b.dataset.dq),q=C.questions.find(x=>x.id===id);if(!q)return;
+  if(b.dataset.ed){editQ=id;$('fQTitle').textContent='تعديل السؤال';$('qBody').value=q.body;optInputs(q.options,q.correct);$('qAct').checked=q.active;$('bCancelQ').classList.remove('hide');$('fQ').scrollIntoView({behavior:'smooth'});return}
+  if(b.dataset.tg){b.disabled=true;try{await call('admin_save_question',{p_id:id,p_comp:compId,p_body:q.body,p_options:q.options,p_correct:q.correct,p_active:!q.active});await loadComp();renderQs()}catch(x){b.disabled=false}return}
+  if(b.dataset.dq){if(!confirm2(b))return;b.disabled=true;try{const r=await call('admin_delete_question',{p_id:id});toast(r.archived?'للسؤال إجابات سابقة، فتم إيقافه بدلاً من حذفه':'تم حذف السؤال');await loadComp();renderQs()}catch(x){b.disabled=false}}
+});
+$('fQ').addEventListener('submit',async e=>{e.preventDefault();$('qErr').textContent='';
+  const body=$('qBody').value.trim(),o=[...document.querySelectorAll('.qo')].map(i=>i.value.trim()),c=document.querySelector('input[name=qc]:checked');
+  if(!body)return $('qErr').textContent='اكتب نص السؤال';if(o.some(x=>!x))return $('qErr').textContent='أكمل الخيارات الأربعة';if(!c)return $('qErr').textContent='حدّد الإجابة الصحيحة';
+  $('bSaveQ').disabled=true;try{const r=await call('admin_save_question',{p_id:editQ,p_comp:compId,p_body:body,p_options:o,p_correct:+c.value,p_active:$('qAct').checked});if(r.error)return $('qErr').textContent=r.error;toast(editQ?'تم حفظ التعديل':'تمت إضافة السؤال');resetQ();await loadComp();renderQs()}catch(x){}finally{$('bSaveQ').disabled=false}});
+function parseImport(t){
+  const blocks=t.replace(/\r/g,'').split(/\n\s*\n/).map(b=>b.split('\n').map(l=>l.trim()).filter(Boolean)).filter(b=>b.length);
+  return blocks.map((b,i)=>{if(b.length!==5)throw new Error('السؤال '+(i+1)+': يلزم سطر للسؤال وأربعة للخيارات (وُجد '+b.length+')');
+    const body=b[0].replace(/^\s*([0-9٠-٩]+)\s*[\.\-\)]\s*/,'');let c=-1;
+    const o=b.slice(1).map((l,k)=>{l=l.replace(/^[أابجده][\)\.\-]\s*/,'').replace(/^\(?[a-dA-D1-4][\)\.\-]\s*/,'');if(/^\*|\*$/.test(l)){if(c>=0)throw new Error('السؤال '+(i+1)+': أكثر من إجابة صحيحة');c=k}return l.replace(/^\*\s*|\s*\*$/g,'')});
+    if(c<0)throw new Error('السؤال '+(i+1)+': ضع * قبل الإجابة الصحيحة');return {body,o,c}})}
+$('bImp').onclick=async()=>{$('iErr').textContent='';let L;try{L=parseImport($('imp').value)}catch(e){return $('iErr').textContent=e.message}
+  if(!L.length)return $('iErr').textContent='الصق الأسئلة أولاً';const b=$('bImp');
+  if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='تأكيد استيراد '+L.length+' سؤال';return}
+  b.disabled=true;let n=0;try{for(const q of L){const r=await call('admin_save_question',{p_id:null,p_comp:compId,p_body:q.body,p_options:q.o,p_correct:q.c,p_active:true});if(!r.error)n++}toast('تم استيراد '+n+' سؤال');$('imp').value='';await loadComp();renderQs()}catch(e){$('iErr').textContent='توقف الاستيراد بعد '+n+' سؤال'}finally{b.disabled=false;b.dataset.c='';b.textContent='معاينة واستيراد'}};
+
+/* --- الإعدادات --- */
+const toLocal=d=>{if(!d)return '';const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,16)};
+function renderSet(){const c=C.competition;
+  $('ctSet').innerHTML=`<form class="card" id="fC" style="max-width:760px"><h2>${compId?'إعدادات المسابقة':'إنشاء مسابقة جديدة'}</h2>
+  <label for="cT">عنوان المسابقة</label><input id="cT" maxlength="100" value="${esc(c.title)}">
+  <label for="cD">وصف مختصر يظهر للمعلمين</label><textarea id="cD" rows="2" maxlength="300">${esc(c.description)}</textarea>
+  <div class="two"><div><label for="cS">الفئة المستهدفة</label><select id="cS">${['الكل','المتوسطة','الثانوية'].map(s=>`<option value="${s}" ${s===c.stage_target?'selected':''}>${s==='الكل'?'جميع المراحل':'المرحلة '+s}</option>`).join('')}</select></div>
+  <div><label for="cSt">الحالة</label><select id="cSt">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${k===c.status?'selected':''}>${v[0]}</option>`).join('')}</select></div></div>
+  <div class="two"><div><label for="cTl">مدة السؤال (ثانية)</label><input id="cTl" type="number" min="10" max="600" dir="ltr" value="${c.time_limit}"></div>
+  <div><label for="cM">عدد الأسئلة لكل معلم</label><input id="cM" type="number" min="1" max="100" dir="ltr" value="${c.max_questions}"></div></div>
+  <div class="two"><div><label for="cA">تبدأ في (اختياري)</label><input id="cA" type="datetime-local" value="${toLocal(c.starts_at)}"></div>
+  <div><label for="cB">تنتهي في (اختياري)</label><input id="cB" type="datetime-local" value="${toLocal(c.ends_at)}"></div></div>
+  <p class="muted small">«مسودة» لا تظهر للمعلمين. «مفتوحة» تظهر ويمكن المشاركة فيها خلال الموعد إن حددته. «منتهية» تظهر نتائجها ويستطيع المعلم مراجعة إجاباته.</p>
+  <p class="err" id="cErr"></p>
+  <div class="row"><button class="pri">${compId?'حفظ التعديلات':'إنشاء المسابقة'}</button>${compId?'<span class="sp"></span><button type="button" class="danger" id="bDelC">حذف المسابقة</button>':''}</div></form>`;
+  $('fC').addEventListener('submit',saveComp);
+  if(compId)$('bDelC').onclick=async e=>{const b=e.target;if(!confirm2(b)){b.textContent='تأكيد الحذف النهائي مع كل النتائج؟';return}await call('admin_delete_competition',{p_id:compId});toast('تم حذف المسابقة');go('comps')};
+}
+async function saveComp(e){e.preventDefault();$('cErr').textContent='';
+  const a=$('cA').value,b=$('cB').value;
+  try{const r=await call('admin_save_competition',{p_id:compId,p_title:$('cT').value,p_description:$('cD').value,p_stage:$('cS').value,p_time_limit:+$('cTl').value,p_max:+$('cM').value,p_status:$('cSt').value,p_starts:a?new Date(a).toISOString():null,p_ends:b?new Date(b).toISOString():null});
+    if(r.error)return $('cErr').textContent=r.error;
+    const isNew=!compId;compId=r.id;toast(isNew?'تم إنشاء المسابقة، أضف أسئلتها الآن':'تم حفظ الإعدادات');await loadComp();$('cTabs').classList.remove('hide');ctab=isNew?'qs':'set';renderCTab();loadDash();
+  }catch(x){}}
+
+/* ====== المعلمون ====== */
+async function loadTeachers(){$('tTeachers').innerHTML='<div class="spin"></div>';T=await call('admin_teachers',{});renderTeachers()}
+['tSearch','tStage','tRole'].forEach(i=>$(i).addEventListener('input',()=>renderTeachers()));
+function fT(){const s=$('tSearch').value.trim().toLowerCase(),st=$('tStage').value,ro=$('tRole').value;return (T||[]).filter(u=>(!st||u.stage===st)&&(!ro||u.role===ro)&&(!s||(u.name+' '+u.phone+' '+u.subject).toLowerCase().includes(s)))}
+function renderTeachers(){const L=fT();
+  $('tTeachers').innerHTML=L.length?'<table class="stack"><thead><tr><th>الاسم</th><th>الجوال</th><th>المرحلة</th><th>التخصص</th><th>مسابقات</th><th>المتوسط</th><th>آخر دخول</th><th class="no-print">إجراءات</th></tr></thead><tbody>'+L.map(u=>`<tr style="${u.active?'':'opacity:.55'}"><td><b>${esc(u.name)}</b> ${u.role==='admin'?'<span class="pill red">مسؤول</span>':''} ${u.active?'':'<span class="pill grey">موقوف</span>'}</td><td class="n"><a class="l" href="tel:${esc(u.phone)}">${esc(u.phone)}</a></td><td>${esc(u.stage)}</td><td>${esc(u.subject)}</td><td class="n">${u.comps}</td><td class="n">${u.avg_pct!=null?u.avg_pct+'%':'—'}</td><td class="n small">${esc(fmtDateTime(u.last_login))}</td><td class="no-print"><div class="row"><button class="sm" data-pw="${u.id}">كلمة مرور</button><button class="sm" data-act="${u.id}">${u.active?'إيقاف':'تفعيل'}</button><button class="sm" data-role="${u.id}">${u.role==='admin'?'إلغاء الإدارة':'جعله مسؤولاً'}</button></div></td></tr>`).join('')+'</tbody></table><p class="muted small">'+L.length+' حساب</p>':'<div class="empty">لا توجد حسابات مطابقة.</div>'}
+$('tTeachers').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.pw||b.dataset.act||b.dataset.role,u=T.find(x=>x.id===id);if(!u)return;
+  if(b.dataset.pw){modal('إعادة تعيين كلمة مرور: '+u.name,`<form id="fRp"><label for="rp">كلمة المرور الجديدة (6 أحرف على الأقل)</label><input id="rp" dir="ltr" value="${Math.random().toString().slice(2,8)}"><p class="muted small">أبلغ المعلم بها، ويستطيع تغييرها من ملفه الشخصي.</p><p class="err" id="rpErr"></p><button class="pri">حفظ</button></form>`);
+    $('fRp').onsubmit=async ev=>{ev.preventDefault();const r=await call('admin_update_user',{p_user:id,p_active:null,p_role:null,p_new_password:$('rp').value});if(r.error)return $('rpErr').textContent=r.error;closeModal();toast('تم تعيين كلمة المرور الجديدة')};return}
+  if(!confirm2(b))return;
+  const r=await call('admin_update_user',{p_user:id,p_active:b.dataset.act?!u.active:null,p_role:b.dataset.role?(u.role==='admin'?'teacher':'admin'):null,p_new_password:null});
+  if(r.error)return toast(r.error,true);toast('تم التحديث');loadTeachers()});
+$('bAddUser').onclick=()=>{modal('إضافة حساب',`<form id="fAu"><label for="auN">الاسم</label><input id="auN"><label for="auL">رقم الجوال (أو اسم مستخدم للمسؤول)</label><input id="auL" dir="ltr"><div class="two"><div><label for="auR">نوع الحساب</label><select id="auR"><option value="teacher">معلم</option><option value="admin">مسؤول</option></select></div><div><label for="auP">كلمة المرور</label><input id="auP" dir="ltr" value="${Math.random().toString().slice(2,8)}"></div></div><div class="two"><div><label for="auS">المرحلة</label><select id="auS"><option value="">—</option>${STAGES.map(s=>`<option>${s}</option>`).join('')}</select></div><div><label for="auSb">التخصص</label><input id="auSb"></div></div><p class="err" id="auErr"></p><button class="pri">إضافة</button></form>`);
+  $('fAu').onsubmit=async ev=>{ev.preventDefault();const r=await call('admin_create_user',{p_name:$('auN').value,p_login:$('auL').value,p_password:$('auP').value,p_role:$('auR').value,p_stage:$('auS').value,p_subject:$('auSb').value});if(r.error)return $('auErr').textContent=r.error;closeModal();toast('تمت إضافة الحساب');loadTeachers()}};
+$('bTPr').onclick=()=>{$('phTitle').textContent='تقرير المعلمين — تحديات المعلم الملهم';window.print()};
+
+/* ====== حسابي ====== */
+$('fProf').addEventListener('submit',async e=>{e.preventDefault();const r=await call('update_profile',{p_name:$('aName').value,p_stage:null,p_subject:null});if(r.error)return $('aErr').textContent=r.error;S.user=r.user;$('uName').textContent=r.user.name;toast('تم الحفظ')});
+$('fPw').addEventListener('submit',async e=>{e.preventDefault();$('wErr').textContent='';if($('wNew').value.length<6)return $('wErr').textContent='6 أحرف على الأقل';if($('wNew').value!==$('wNew2').value)return $('wErr').textContent='غير متطابقتين';const r=await call('change_password',{p_old:$('wOld').value,p_new:$('wNew').value});if(r.error)return $('wErr').textContent=r.error;$('fPw').reset();toast('تم تغيير كلمة المرور')});
+$('bCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('link').textContent);toast('تم نسخ الرابط')}catch(e){toast('انسخ الرابط يدوياً')}};
+
+/* ====== نافذة ====== */
+function modal(t,h){$('mTitle').textContent=t;$('mBody').innerHTML=h;$('modal').classList.remove('hide')}
+function closeModal(){$('modal').classList.add('hide')}
+$('mClose').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* ====== Excel ====== */
+let xlsxP=null;
+function loadXLSX(){return xlsxP||(xlsxP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=()=>ok(window.XLSX);s.onerror=()=>{xlsxP=null;no()};document.head.appendChild(s)}))}
+async function saveBook(name,sheets){
+  toast('جارٍ تجهيز ملف Excel…');
+  try{const X=await loadXLSX();const wb=X.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
+    for(const [n,rows] of sheets){const ws=X.utils.aoa_to_sheet(rows.length?rows:[['لا توجد بيانات']]);ws['!cols']=(rows[0]||[]).map((_,i)=>({wch:Math.min(60,Math.max(10,...rows.map(r=>String(r[i]??'').length+2)))}));ws['!views']=[{RTL:true}];X.utils.book_append_sheet(wb,ws,n.slice(0,31))}
+    X.writeFile(wb,name+'.xlsx');toast('تم تنزيل الملف')}catch(e){toast('تعذّر إنشاء ملف Excel، تحقق من الاتصال',true)}
+}
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+$('bCompXl').onclick=()=>{
+  const qm=qmap();let rk=0;
+  const res=[['الترتيب','الاسم','الجوال','المرحلة','التخصص','الدرجة','من','النسبة %','الوقت الكلي','الحالة','وقت البدء','وقت الانتهاء']].concat(C.attempts.map(a=>{const d=a.status==='done';if(d)rk++;return [d?rk:'',a.name,a.phone,a.stage,a.subject,a.score,a.total,pct(a.score,a.total),fmtTime(a.total_ms),d?'مكتمل':'قيد الإجابة',fmtDateTime(a.started_at),fmtDateTime(a.finished_at)]}));
+  const det=[['الاسم','الجوال','رقم السؤال','السؤال','إجابة المعلم','الإجابة الصحيحة','النتيجة','الوقت (ث)']];
+  C.attempts.forEach(a=>a.answers.forEach(x=>{const q=qm[x.q];det.push([a.name,a.phone,q?q.n:'',q?q.body:'',x.c==null?'انتهى الوقت':(q?q.options[x.c]:''),q?q.options[q.correct]:'',x.ok?'صحيحة':'خاطئة',Math.round(x.ms/1000)])}));
+  const ans=C.attempts.flatMap(a=>a.answers);
+  const qa=[['رقم','السؤال','الإجابة الصحيحة','عدد الإجابات','صحيحة','خاطئة','بلا إجابة','نسبة الصحة %','متوسط الوقت (ث)']].concat(C.questions.map((q,i)=>{const a=ans.filter(x=>x.q===q.id),ok=a.filter(x=>x.ok).length,nu=a.filter(x=>x.c==null).length;return [i+1,q.body,q.options[q.correct],a.length,ok,a.length-ok-nu,nu,pct(ok,a.length),a.length?Math.round(a.reduce((s,x)=>s+x.ms,0)/a.length/1000):0]}));
+  saveBook('نتائج - '+C.competition.title,[['النتائج',res],['تفاصيل الإجابات',det],['تحليل الأسئلة',qa]]);
+};
+$('bDashXl').onclick=async()=>{
+  try{const [all,tch]=await Promise.all([call('admin_all_results',{}),call('admin_teachers',{})]);
+    const k=O.kpi;
+    const sum=[['المؤشر','القيمة'],['المعلمون المسجّلون',k.teachers],['المعلمون المشاركون',k.active_teachers],['عدد المسابقات',k.competitions],['المسابقات المفتوحة',k.open],['المشاركات المكتملة',k.done],['قيد الإجابة',k.in_progress],['متوسط الدرجات %',k.avg_pct??''],['متوسط وقت المسابقة',k.avg_ms?fmtTime(k.avg_ms):''],['عدد الأسئلة',k.questions],['تاريخ التقرير',new Date().toLocaleString('ar-SA-u-ca-gregory')]];
+    const comps=[['المسابقة','الحالة','الفئة','الأسئلة','المشاركون','أكملوا','متوسط الدرجات %','تاريخ الإنشاء']].concat(O.competitions.map(c=>[c.title,STATUS[c.status][0],c.stage_target,c.q_count,c.participants,c.done,c.avg_pct??'',fmtDate(c.created_at)]));
+    const res=[['المسابقة','الترتيب','الاسم','الجوال','المرحلة','التخصص','الدرجة','من','النسبة %','الوقت','الحالة','تاريخ الانتهاء']].concat(all.map(r=>[r.title,r.rank??'',r.name,r.phone,r.stage,r.subject,r.score,r.total,pct(r.score,r.total),fmtTime(r.total_ms),r.status==='done'?'مكتمل':'قيد الإجابة',fmtDateTime(r.finished_at)]));
+    const t=[['الاسم','الجوال','نوع الحساب','المرحلة','التخصص','مسابقات مكتملة','إجابات صحيحة','متوسط الدرجات %','الحالة','تاريخ التسجيل','آخر دخول']].concat(tch.map(u=>[u.name,u.phone,u.role==='admin'?'مسؤول':'معلم',u.stage,u.subject,u.comps,u.correct,u.avg_pct??'',u.active?'فعّال':'موقوف',fmtDate(u.created_at),fmtDateTime(u.last_login)]));
+    const top=[['الترتيب','الاسم','المرحلة','التخصص','مسابقات','إجابات صحيحة','متوسط %']].concat(O.top.map((x,i)=>[i+1,x.name,x.stage,x.subject,x.comps,x.correct,x.avg_pct]));
+    saveBook('تقرير تحديات المعلم الملهم',[['الملخص',sum],['المسابقات',comps],['كل النتائج',res],['المعلمون',t],['أفضل المعلمين',top]]);
+  }catch(e){}
+};
+$('bTXl').onclick=()=>{const L=fT();saveBook('المعلمون',[['المعلمون',[['الاسم','الجوال','نوع الحساب','المرحلة','التخصص','مسابقات مكتملة','إجابات صحيحة','متوسط %','الحالة','تاريخ التسجيل']].concat(L.map(u=>[u.name,u.phone,u.role==='admin'?'مسؤول':'معلم',u.stage,u.subject,u.comps,u.correct,u.avg_pct??'',u.active?'فعّال':'موقوف',fmtDate(u.created_at)]))]])};
+}
+</script>
+</body>
+</html>

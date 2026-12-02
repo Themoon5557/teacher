@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تحديات المعلم الملهم | مجموعة المشكاة التعليمية</title>
+<meta name="description" content="منصة مسابقات تحفيزية لمعلمي المرحلتين المتوسطة والثانوية — مجموعة المشكاة التعليمية">
+<meta name="theme-color" content="#14301b">
+<link rel="icon" href="emblem.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="auth">
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="glow" aria-hidden="true"></div>
+  <div class="auth-in">
+    <section class="welcome">
+      <span class="org"><img src="emblem.png" alt="" width="26"> مجموعة المشكاة التعليمية</span>
+      <h1>أهلاً بكم في<br><span>تحديات المعلم الملهم</span></h1>
+      <p class="lead">مساحة تحفيزية لمعلمي المرحلتين المتوسطة والثانوية، تختبرون فيها معارفكم المهنية، وتنافسون زملاءكم، وتتابعون تقدّمكم في كل مسابقة.</p>
+      <div class="quote qx" aria-live="polite"><div class="qicon" id="qIcon" aria-hidden="true"></div><p id="quote"></p></div>
+      <div class="feats">
+        <div><b>دقيقة</b>لكل سؤال</div>
+        <div><b>فوري</b>نتيجتك وترتيبك</div>
+        <div><b>مستمر</b>مسابقات جديدة</div>
+      </div>
+    </section>
+
+    <section class="auth-card" aria-label="الدخول إلى المنصة">
+      <img class="logo" src="logo.png" alt="مجموعة المشكاة التعليمية — تعليم وأكثر">
+      <div class="seg" role="tablist">
+        <button role="tab" id="tabIn" aria-selected="true">تسجيل الدخول</button>
+        <button role="tab" id="tabUp" aria-selected="false">إنشاء حساب معلم</button>
+      </div>
+
+      <form id="fIn" novalidate class="fade">
+        <label for="inLogin">رقم الجوال</label>
+        <input id="inLogin" dir="ltr" inputmode="tel" placeholder="رقم جوالك المسجّل، مثال: 0551234567" autocomplete="username" data-phone-soft>
+        <label for="inPass">كلمة المرور</label>
+        <div class="pw"><input id="inPass" type="password" autocomplete="current-password" dir="ltr" placeholder="اكتب كلمة المرور"><button type="button" data-eye="inPass">إظهار</button></div>
+        <p class="err" id="inErr" role="alert"></p>
+        <button class="pri full" id="bIn">دخول</button>
+        <p class="muted small center" style="margin:12px 0 0">نسيت كلمة المرور؟ تواصل مع إدارة المسابقات لإعادة تعيينها.</p>
+      </form>
+
+      <form id="fUp" novalidate class="hide fade">
+        <label for="upName">الاسم الثلاثي</label>
+        <input id="upName" autocomplete="name" maxlength="80" placeholder="مثال: محمد أحمد العتيبي">
+        <label for="upPhone">رقم الجوال</label>
+        <input id="upPhone" dir="ltr" inputmode="tel" placeholder="مثال: 0551234567" autocomplete="tel" maxlength="14" data-phone>
+        <div class="two">
+          <div><label for="upStage">المرحلة</label>
+            <select id="upStage"><option value="">اختر مرحلتك</option><option>المتوسطة</option><option>الثانوية</option><option>المتوسطة والثانوية</option></select></div>
+          <div><label for="upSub">التخصص</label><input id="upSub" maxlength="60" placeholder="مثال: رياضيات"></div>
+        </div>
+        <div>
+          <div><label for="upPass">كلمة المرور</label><div class="pw"><input id="upPass" type="password" autocomplete="new-password" dir="ltr" placeholder="6 أحرف أو أرقام على الأقل"><button type="button" data-eye="upPass">إظهار</button></div></div>
+          <div><label for="upPass2">تأكيدها</label><input id="upPass2" type="password" autocomplete="new-password" dir="ltr" placeholder="أعد كتابة كلمة المرور"></div>
+        </div>
+        <p class="err" id="upErr" role="alert"></p>
+        <button class="pri full" id="bUp">إنشاء الحساب</button>
+        <p class="muted small center" style="margin:12px 0 0">يُستخدم رقم الجوال لتسجيل الدخول وللتواصل معك بخصوص المسابقات فقط.</p>
+      </form>
+    </section>
+  </div>
+  <footer class="auth-ft">© مجموعة المشكاة التعليمية<span class="by" dir="ltr">By: MOHAMED ELKHOULI</span></footer>
+</main>
+
+<script src="app.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+aiBackground($('bg'));
+rotateQuotes($('quote'),10000,$('qIcon'));
+
+// إن كان مسجلاً مسبقاً
+const s=Session.get();
+if(s&&s.token){rpc('me',{p_token:s.token}).then(r=>{if(!r.error)go(r.user)}).catch(()=>{})}
+function go(u){location.href=u.role==='admin'?'admin.html':'teacher.html'}
+
+function tab(up){
+  $('tabIn').setAttribute('aria-selected',!up);$('tabUp').setAttribute('aria-selected',up);
+  $('fIn').classList.toggle('hide',up);$('fUp').classList.toggle('hide',!up);
+  (up?$('upName'):$('inLogin')).focus();
+}
+$('tabIn').onclick=()=>tab(false);$('tabUp').onclick=()=>tab(true);
+if(location.hash==='#signup')tab(true);
+
+document.querySelectorAll('[data-eye]').forEach(b=>b.onclick=()=>{const i=$(b.dataset.eye);const v=i.type==='password';i.type=v?'text':'password';b.textContent=v?'إخفاء':'إظهار'});
+$('inLogin').addEventListener('input',e=>{e.target.value=toArabicDigitsOff(e.target.value)});
+
+$('fIn').addEventListener('submit',async e=>{
+  e.preventDefault();$('inErr').textContent='';
+  const l=$('inLogin').value.trim(),p=$('inPass').value;
+  if(!l||!p)return $('inErr').textContent='اكتب رقم الجوال وكلمة المرور';
+  const b=$('bIn');b.disabled=true;b.textContent='جارٍ الدخول…';
+  try{const r=await rpc('login',{p_login:l,p_password:p});
+    if(r.error){$('inErr').textContent=r.error;return}
+    Session.set(r);go(r.user);
+  }catch(err){$('inErr').textContent='تعذّر الاتصال بالخادم، تحقق من الإنترنت'}
+  finally{b.disabled=false;b.textContent='دخول'}
+});
+
+$('fUp').addEventListener('submit',async e=>{
+  e.preventDefault();$('upErr').textContent='';
+  const name=$('upName').value.trim(),ph=$('upPhone').value.trim(),st=$('upStage').value,sub=$('upSub').value.trim(),p=$('upPass').value,p2=$('upPass2').value;
+  const err=m=>$('upErr').textContent=m;
+  if(name.split(/\s+/).length<2)return err('اكتب اسمك الثلاثي');
+  if(!/^(05\d{8}|5\d{8}|\+?9665\d{8}|009665\d{8})$/.test(ph))return err('اكتب رقم الجوال بصيغة 05XXXXXXXX');
+  if(!st)return err('اختر المرحلة');
+  if(!sub)return err('اكتب التخصص');
+  if(p.length<6)return err('كلمة المرور 6 أحرف على الأقل');
+  if(p!==p2)return err('كلمتا المرور غير متطابقتين');
+  const b=$('bUp');b.disabled=true;b.textContent='جارٍ إنشاء الحساب…';
+  try{const r=await rpc('signup',{p_name:name,p_phone:ph,p_password:p,p_stage:st,p_subject:sub});
+    if(r.error){err(r.error);return}
+    Session.set(r);go(r.user);
+  }catch(x){err('تعذّر الاتصال بالخادم، تحقق من الإنترنت')}
+  finally{b.disabled=false;b.textContent='إنشاء الحساب'}
+});
+}
+</script>
+</body>
+</html>

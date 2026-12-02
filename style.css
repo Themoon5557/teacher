@@ -1,0 +1,316 @@
+/* =========================================================
+   منصة مسابقات المعلمين — مجموعة المشكاة التعليمية
+   الهوية من الشعار: أخضر الأوراق، أحمر الشمس، ذهبي الصفحات
+   ========================================================= */
+:root{--pri:#2f6b35;--pri2:#3f8a3f;--pri-d:#14301b;--pri-bg:#eaf3e6;--red:#b81f2a;--red-bg:#fbeceb;--gold:#c99a2e;--gold-bg:#fbf3df;--ink:#17201a;--mut:#5d6b60;--line:#dfe7dc;--bg:#f3f6f1;--card:#fff;--ok:#1d8048;--ok-bg:#e6f5ec;--rad:16px;--sh:0 12px 34px rgba(20,48,27,.08)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;line-height:1.25;margin:0;text-wrap:balance}
+h2{font-size:22px}h3{font-size:18px}
+a{color:var(--pri)}
+img{max-width:100%}
+.hide{display:none!important}
+.muted{color:var(--mut)}
+.small{font-size:14px}
+.center{text-align:center}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+
+/* ---------- عناصر الإدخال ---------- */
+label{display:block;font-weight:500;margin:14px 0 6px;font-size:15px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical;line-height:1.7}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px rgba(47,107,53,.15)}
+input[dir=ltr]{text-align:right}
+input[type=checkbox],input[type=radio]{width:22px;height:22px;min-height:0;accent-color:var(--pri);flex:none}
+button,.btn{font:inherit;font-size:16px;min-height:46px;padding:0 20px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;white-space:nowrap}
+button:hover,.btn:hover{border-color:var(--pri)}
+button.pri,.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+button.pri:hover{background:var(--pri2)}
+button.red{background:var(--red);border-color:var(--red);color:#fff}
+button.danger{color:var(--red)}
+button.ghost{background:transparent;border-color:rgba(255,255,255,.35);color:#fff}
+button.sm,.btn.sm{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+button:disabled{opacity:.55;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.full{width:100%}
+.err{color:var(--red);min-height:1.5em;margin:8px 0 0;font-weight:500;font-size:15px}
+.switch{display:flex;align-items:center;gap:10px;font-weight:500;margin:14px 0}
+.ico{width:20px;height:20px;flex:none}
+
+/* ---------- البطاقات ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:clamp(18px,2.6vw,28px);box-shadow:var(--sh)}
+.card+.card{margin-top:18px}
+.card-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.card-h h2{flex:1}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:99px;font-size:13px;background:var(--pri-bg);color:var(--pri);white-space:nowrap;font-weight:500}
+.pill.red{background:var(--red-bg);color:var(--red)}
+.pill.gold{background:var(--gold-bg);color:#8a6510}
+.pill.grey{background:#eef0ee;color:#667}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+
+/* ---------- شاشة الدخول ---------- */
+.auth{min-height:100vh;min-height:100dvh;position:relative;background:radial-gradient(1200px 700px at 80% 10%,#28572f 0%,transparent 60%),linear-gradient(160deg,#16351d 0%,#0e2414 60%,#0b1d10 100%);color:#fff;display:grid;place-items:center;padding:clamp(18px,4vw,48px) max(4vw,14px);overflow:hidden}
+.auth canvas{position:absolute;inset:0;width:100%;height:100%}
+.auth .glow{position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(184,31,42,.28),transparent 65%);top:-160px;inset-inline-start:-120px;pointer-events:none}
+.auth-in{position:relative;z-index:1;width:100%;max-width:1120px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,440px);gap:clamp(24px,5vw,72px);align-items:center}
+.welcome .org{display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);padding:6px 16px;border-radius:99px;font-size:14px;backdrop-filter:blur(6px)}
+.welcome h1{font-size:clamp(34px,5vw,58px);margin:18px 0 10px;line-height:1.15}
+.welcome h1 span{color:#e8c46a}
+.welcome .lead{font-size:clamp(17px,1.8vw,20px);opacity:.88;margin:0 0 26px;max-width:36em}
+.quote{position:relative;padding:18px 22px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px);max-width:520px}
+.quote small{display:block;color:#e8c46a;font-weight:500;margin-bottom:4px}
+.quote p{margin:0;font:500 clamp(19px,2vw,23px)/1.5 "Readex Pro",sans-serif;min-height:1.5em;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s}
+.quote p.show{opacity:1;transform:none}
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px;max-width:560px}
+.feats div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px;font-size:14px}
+.feats b{display:block;font:700 20px "Readex Pro",sans-serif;color:#9fd27a}
+.auth-card{background:#fff;color:var(--ink);border-radius:22px;padding:clamp(22px,3vw,34px);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.auth-card .logo{display:block;width:150px;margin:-4px auto 6px}
+.auth-card .t{text-align:center;margin-bottom:16px}
+.auth-card .t h2{font-size:22px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:12px;padding:4px;gap:4px;margin-bottom:6px}
+.seg button{border:0;background:transparent;min-height:42px}
+.seg button[aria-selected=true]{background:#fff;color:var(--pri);box-shadow:0 2px 8px rgba(0,0,0,.08);font-weight:700}
+.pw{position:relative}.pw input{padding-inline-end:54px}
+.pw button{position:absolute;inset-inline-end:4px;top:4px;min-height:40px;padding:0 10px;border:0;background:transparent;color:var(--mut);font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+
+/* ---------- الإطار الداخلي (معلم/إدارة) ---------- */
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.top .in{max-width:1240px;margin:auto;display:flex;align-items:center;gap:12px;padding:8px max(4vw,14px)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink)}
+.brand img{width:46px;height:auto}
+.brand b{font:700 16px "Readex Pro",sans-serif;display:block;line-height:1.2}
+.brand small{color:var(--mut);font-size:12px}
+.user{display:flex;align-items:center;gap:10px}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font:700 16px "Readex Pro",sans-serif;flex:none}
+.banner{position:relative;overflow:hidden;background:linear-gradient(135deg,#1b3d22,#2f6b35);color:#fff}
+.banner canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.7}
+.banner .in{position:relative;max-width:1240px;margin:auto;padding:clamp(22px,3.5vw,40px) max(4vw,14px)}
+.banner h1{font-size:clamp(24px,3.4vw,36px)}
+.banner .quote{margin-top:14px;background:rgba(255,255,255,.1)}
+.banner .quote p{font-size:clamp(17px,1.8vw,20px)}
+.main{max-width:1240px;margin:0 auto;padding:22px max(4vw,14px) 40px}
+.nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-top:16px}
+.nav button{background:rgba(255,255,255,.12);border:0;color:#fff}
+.nav button[aria-current=true]{background:#fff;color:var(--pri)}
+
+/* ---------- مؤشرات ---------- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--rad);padding:16px 18px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--pri)}
+.kpi.red::before{background:var(--red)}.kpi.gold::before{background:var(--gold)}
+.kpi b{display:block;font:700 30px "Readex Pro",sans-serif;color:var(--ink);line-height:1.2}
+.kpi span{color:var(--mut);font-size:14px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.g12{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+
+/* ---------- بطاقات المسابقات ---------- */
+.comps{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.comp{background:#fff;border:1px solid var(--line);border-radius:var(--rad);padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--sh)}
+.comp h3{font-size:19px}
+.comp .meta{display:flex;gap:8px;flex-wrap:wrap}
+.comp p{margin:0;color:var(--mut);font-size:15px}
+.comp .foot{margin-top:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.comp.live{border-color:var(--pri);box-shadow:0 0 0 3px rgba(47,107,53,.1),var(--sh)}
+.empty{text-align:center;padding:30px 16px;color:var(--mut)}
+.empty img{width:70px;opacity:.5;display:block;margin:0 auto 8px}
+
+/* ---------- الأسئلة ---------- */
+.quiz{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:clamp(16px,3vw,30px);align-items:start;max-width:1080px;margin:auto}
+.qhead{display:flex;justify-content:space-between;gap:10px;color:var(--mut);font-weight:500;flex-wrap:wrap}
+.prog{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0 20px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--pri),var(--pri2));transition:width .4s}
+.qt{font-size:clamp(21px,2.7vw,29px);margin:0 0 22px;line-height:1.5}
+.opts{display:grid;gap:12px}
+.opt{justify-content:flex-start;text-align:start;padding:12px 16px;min-height:62px;font-size:17px;border-width:2px;border-radius:14px;white-space:normal;transition:border-color .15s,background .15s,transform .1s}
+.opt .k{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--pri-bg);color:var(--pri);font-weight:700}
+.opt:hover:not(:disabled){border-color:var(--pri);background:#fafdf9}
+.opt:active:not(:disabled){transform:scale(.99)}
+.opt.right{border-color:var(--ok);background:var(--ok-bg)}.opt.right .k{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--red);background:var(--red-bg)}.opt.wrong .k{background:var(--red);color:#fff}
+.opt.pick{border-color:var(--pri)}
+.ring{position:relative;width:200px;height:200px;margin:auto;color:var(--pri)}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .t{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.ring .t b{font:700 58px "Readex Pro",sans-serif;display:block;line-height:1}
+.ring.warn{color:var(--red)}
+.side{text-align:center}
+.side .sc{margin-top:14px;background:var(--pri-bg);border-radius:14px;padding:12px}
+.side .sc b{font:700 28px "Readex Pro",sans-serif;color:var(--pri)}
+.result{text-align:center}
+.big{font:700 clamp(64px,11vw,110px) "Readex Pro",sans-serif;color:var(--pri);line-height:1;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.medal{width:86px;height:86px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;font:700 30px "Readex Pro",sans-serif;color:#fff;background:radial-gradient(circle at 35% 30%,#f2d27a,#c99a2e 70%);box-shadow:0 8px 24px rgba(201,154,46,.4)}
+
+/* ---------- الجداول ---------- */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+th{color:var(--mut);font-weight:500;font-size:13px;background:#f8faf7;white-space:nowrap}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.l{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.rk{font:700 17px "Readex Pro",sans-serif;color:var(--pri)}
+tr.r1 .rk{color:var(--gold)}
+tr.me td{background:var(--gold-bg)}
+details summary{cursor:pointer;color:var(--pri);font-size:14px}
+.det{font-size:14px;margin:6px 0 0;padding:0;list-style:none}
+.det li{padding:4px 0;border-bottom:1px dotted var(--line)}
+
+/* ---------- الرسوم ---------- */
+.bars .b{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;margin:9px 0;font-size:14px}
+.bars .b .tr{height:20px;background:#eef2ec;border-radius:6px;overflow:hidden}
+.bars .b .tr i{display:block;height:100%;background:var(--pri);border-radius:6px}
+.bars .b .tr i.red{background:var(--red)}.bars .b .tr i.gold{background:var(--gold)}
+.bars .b em{font-style:normal;font-weight:700;text-align:end;white-space:nowrap}
+.bars .b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cols{display:flex;align-items:flex-end;gap:6px;height:170px;padding-top:18px;border-bottom:1px solid var(--line)}
+.cols .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;position:relative}
+.cols .c i{display:block;width:100%;max-width:34px;border-radius:6px 6px 0 0;background:var(--pri);min-height:2px}
+.cols .c i.s{background:var(--gold)}
+.cols .c em{font-style:normal;font-size:12px;font-weight:700}
+.xl{display:flex;gap:6px}.xl span{flex:1;text-align:center;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mut);margin-top:8px}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:5px;background:var(--pri)}.legend i.s{background:var(--gold)}
+.donut{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.donut svg{width:150px;height:150px;flex:none}
+.donut ul{list-style:none;margin:0;padding:0;font-size:14px}.donut li{display:flex;align-items:center;gap:8px;margin:5px 0}.donut li i{width:12px;height:12px;border-radius:3px;flex:none}
+
+/* ---------- محرر الأسئلة ---------- */
+.qitem{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:#fff}
+.qitem.off{opacity:.6}
+.qitem ol{margin:6px 0 0;padding-inline-start:22px}
+.qitem li.c{color:var(--ok);font-weight:700}
+.optrow{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;margin-top:8px}
+
+/* ---------- نافذة ---------- */
+.modal{position:fixed;inset:0;z-index:20;background:rgba(10,25,14,.55);display:grid;place-items:center;padding:16px}
+.modal>.card{width:100%;max-width:720px;max-height:90vh;overflow:auto}
+
+.toast{position:fixed;bottom:22px;inset-inline:0;margin:auto;width:max-content;max-width:90vw;background:var(--pri-d);color:#fff;padding:11px 22px;border-radius:12px;z-index:30;opacity:0;transform:translateY(10px);transition:.3s;pointer-events:none;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.toast.on{opacity:1;transform:none}.toast.bad{background:var(--red)}
+.spin{width:36px;height:36px;border:4px solid var(--pri-bg);border-top-color:var(--pri);border-radius:50%;animation:sp .8s linear infinite;margin:24px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+.fade{animation:fd .35s ease}@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+footer.ft{text-align:center;color:var(--mut);font-size:13px;padding:14px 0 26px}
+
+/* ---------- الطباعة ---------- */
+.print-head{display:none}
+@media print{
+  body{background:#fff}
+  .top,.banner,.nav,.no-print,button,.toast,details summary{display:none!important}
+  .print-head{display:flex;align-items:center;gap:14px;border-bottom:2px solid var(--pri);padding-bottom:10px;margin-bottom:16px}
+  .print-head img{width:70px}
+  .card,.kpi{box-shadow:none;break-inside:avoid}
+  .main{padding:0;max-width:none}
+  details{display:block}details>*{display:block}
+  .scroll{overflow:visible}
+  @page{size:A4;margin:12mm}
+}
+
+/* ---------- الشاشات الصغيرة ---------- */
+@media(max-width:900px){.auth-in{grid-template-columns:minmax(0,1fr)}.welcome{text-align:center}.welcome .quote,.feats{margin-inline:auto}.welcome .lead{margin-inline:auto}.g2,.g3,.g21,.g12{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.quiz{grid-template-columns:minmax(0,1fr)}.side{order:-1;display:flex;align-items:center;justify-content:center;gap:18px}.ring{width:118px;height:118px;margin:0}.ring .t b{font-size:38px}.side .sc{margin:0}}
+@media(max-width:600px){.feats{grid-template-columns:1fr 1fr 1fr}.feats div{padding:8px;font-size:12px}.two{grid-template-columns:1fr}.brand small,.user .nm{display:none}
+  table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mut)}.stack td:empty{display:none}
+  .bars .b{grid-template-columns:minmax(0,6em) minmax(0,1fr) 3em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:600px){.welcome .lead,.feats{display:none}.welcome h1{margin:12px 0 12px}.auth{place-items:start center}}
+.bars.wide .b{grid-template-columns:minmax(0,1fr) 3.4em;row-gap:4px;margin:12px 0}
+.bars.wide .b span{grid-column:1/-1;white-space:normal;overflow:visible}
+.guide{background:var(--gold-bg);border:1px solid #efdcae;border-radius:14px;padding:16px 18px;margin:0 0 14px}
+.guide h3{font-size:17px;margin-bottom:8px;color:#7a5608}
+.guide ol{margin:0;padding-inline-start:22px;font-size:15px}
+.guide li{margin:6px 0}
+.switch.agree{background:var(--pri-bg);border-radius:12px;padding:10px 14px;margin:0 0 14px;cursor:pointer}
+input[dir=ltr]::placeholder{direction:rtl;text-align:right}
+input::placeholder,textarea::placeholder{color:#9aa79c;opacity:1}
+.pw input{padding-left:62px;padding-right:14px}
+.pw button{left:4px;right:auto}
+
+/* ================= الإصدار 4: الرسوم، الترتيب، والجوال ================= */
+/* العبارة مع رسمتها */
+.quote.qx{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:18px 20px}
+.qicon{width:72px;height:72px;opacity:0;transform:translateY(8px) scale(.9);transition:opacity .5s,transform .5s}
+.qicon.show{opacity:1;transform:none;animation:float 4s ease-in-out infinite}
+.qicon svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 14px rgba(0,0,0,.25))}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.welcome .quote.qx{max-width:520px}
+/* ترحيب المعلم */
+.banner .hello{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:24px;align-items:center}
+.banner .hi{margin:0;color:#e8c46a;font-weight:500}
+.banner .hello h1{font-size:clamp(26px,3.6vw,38px);margin:2px 0 4px}
+.banner .sub{margin:0;opacity:.85}
+.banner .quote.qx{margin:0;max-width:none}
+.sec-t{font-size:22px;margin:0 0 14px}
+/* بطاقة المسابقة وترتيب المعلم */
+.myrank{display:flex;align-items:center;gap:14px;background:var(--gold-bg);border-radius:14px;padding:12px 14px}
+.rk-badge{flex:none;width:72px;height:72px;border-radius:50%;display:grid;place-items:center;align-content:center;background:var(--pri);color:#fff;text-align:center;line-height:1}
+.rk-badge small{font-size:11px;opacity:.9}
+.rk-badge b{font:700 30px "Readex Pro",sans-serif;display:block;margin-top:2px}
+.rk-badge.top{background:radial-gradient(circle at 35% 30%,#f2d27a,#c99a2e 70%);box-shadow:0 6px 18px rgba(201,154,46,.4)}
+.rk-of{font-size:16px}.rk-of b{font-family:"Readex Pro",sans-serif}
+.chg{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px}
+.chg.up{background:var(--ok-bg);color:var(--ok)}.chg.down{background:var(--red-bg);color:var(--red)}
+/* شاشة الإرشادات */
+.narrow{max-width:640px;margin:auto}
+.intro-t{font-size:clamp(22px,3vw,28px);margin:10px 0 12px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.facts span{background:var(--pri-bg);color:var(--pri);border-radius:10px;padding:6px 12px;font-size:14px}
+.facts b{font-family:"Readex Pro",sans-serif;font-size:17px}
+.qsc{color:var(--pri)}
+.done-ic{margin:18px auto 6px;opacity:1;transform:none}
+.done-q{font:500 18px/1.6 "Readex Pro",sans-serif;margin:0 0 18px}
+.lb{font-size:15px}.lb td{vertical-align:middle}
+.btns button{flex:1 1 auto}
+
+/* ---------- الجوال ---------- */
+@media(max-width:820px){.banner .hello{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+  body{font-size:15.5px}
+  .top .in{padding:8px 12px;gap:8px}
+  .brand img{width:38px}.brand b{font-size:14px}
+  .top button.sm{padding:0 10px;min-height:34px;font-size:13px}
+  .banner .in{padding:18px 14px 20px}
+  .banner .hello{gap:14px}
+  .banner .hello h1{font-size:24px}
+  .quote.qx{padding:14px}
+  .qicon{width:56px;height:56px}
+  .banner .quote p,.welcome .quote p{font-size:17px}
+  .main{padding:16px 12px 30px}
+  .card{padding:16px;border-radius:14px}
+  .comps{grid-template-columns:minmax(0,1fr);gap:12px}
+  .comp{padding:16px}
+  .rk-badge{width:64px;height:64px}.rk-badge b{font-size:26px}
+  .guide{padding:12px 14px}.guide ol{font-size:14.5px;padding-inline-start:18px}
+  .quiz{gap:10px}
+  .side{position:sticky;top:52px;z-index:3;background:var(--bg);padding:6px 0}
+  .ring{width:96px;height:96px}.ring .t b{font-size:32px}.ring .t small{font-size:11px}
+  .qt{font-size:20px;margin-bottom:16px}
+  .opt{min-height:56px;font-size:16px;padding:10px 12px;gap:10px}
+  .opt .k{width:32px;height:32px}
+  .modal{padding:0;place-items:end center}
+  .modal>.card{max-height:88vh;border-radius:18px 18px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  .auth{padding:16px 12px calc(16px + env(safe-area-inset-bottom))}
+  .auth-in{gap:16px}
+  .welcome .org{font-size:12px;padding:4px 12px}
+  .welcome h1{font-size:28px;margin:10px 0 10px}
+  .auth-card{padding:18px 16px;border-radius:18px}
+  .auth-card .logo{width:116px}
+  .medal{width:72px;height:72px;font-size:26px}
+  .big{font-size:64px}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi{padding:12px 14px}.kpi b{font-size:24px}
+  .nav button{min-height:40px;padding:0 14px;font-size:14px}
+  .row>input,.row>select{flex:1 1 100%!important}
+  footer.ft{padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+}
+.opt:disabled{opacity:1;cursor:default}
+.opt:disabled:not(.right):not(.wrong):not(.pick){opacity:.6}
+.by{display:block;margin-top:4px;font:500 12px/1.4 "Readex Pro",sans-serif;letter-spacing:.06em;color:var(--pri);opacity:.85}
+.auth-ft{position:relative;z-index:1;grid-column:1/-1;text-align:center;color:rgba(255,255,255,.7);font-size:13px;margin-top:8px}
+.auth-ft .by{color:#e8c46a}
+@media print{.by{display:block!important}}
