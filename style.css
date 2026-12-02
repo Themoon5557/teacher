@@ -562,3 +562,7 @@ input.locked{background:#eef1ec;color:#6b766d;border-style:dashed;cursor:not-all
 @media(max-width:600px) and (max-height:620px){
   .auth.fit .welcome .quote{display:none}
 }
+.det .ansrow{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.det .ansq{flex:1 1 260px}
+.det .ansact{display:flex;gap:6px}
+.det .ansact button{min-height:30px;padding:0 10px;font-size:12.5px}

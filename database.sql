@@ -587,3 +587,9 @@ grant execute on function admin_allow_retake(uuid,uuid) to anon, authenticated;
 -- users.must_change: يُطلب من المعلم تغيير كلمة المرور المؤقتة عند الدخول
 -- request_password_reset: عند تطابق الجوال والاسم تصبح كلمة المرور رقم الجوال ويُسجَّل إشعار للإدارة
 -- teacher_leaderboards: أول 10 في كل مسابقة ظاهرة للمعلم
+
+-- ---------- الإصدار 8: إعادة التصحيح والتعديل اليدوي ----------
+-- answers.override: null = تصحيح آلي، true/false = تعديل يدوي من الإدارة
+-- answer_overrides: سجل كل تعديل يدوي (المحاولة، السؤال، القيمة القديمة والجديدة، المسؤول، الوقت)
+-- admin_save_question: عند تغيير الإجابة الصحيحة يُعاد تصحيح كل الإجابات وتُحدَّث الدرجات (مع احترام التعديل اليدوي)
+-- admin_set_answer(token, attempt, question, true|false|null)
