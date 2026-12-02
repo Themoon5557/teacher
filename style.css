@@ -314,3 +314,5 @@ input::placeholder,textarea::placeholder{color:#9aa79c;opacity:1}
 .auth-ft{position:relative;z-index:1;grid-column:1/-1;text-align:center;color:rgba(255,255,255,.7);font-size:13px;margin-top:8px}
 .auth-ft .by{color:#e8c46a}
 @media print{.by{display:block!important}}
+.welcome h1 span{display:inline-block;margin-top:14px}
+@media(max-width:600px){.welcome h1 span{margin-top:10px}}
