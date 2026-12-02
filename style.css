@@ -320,3 +320,13 @@ input::placeholder,textarea::placeholder{color:#9aa79c;opacity:1}
 .auth-card .school .logo{width:120px;margin:0 auto 6px}
 .school-name{display:block;width:100%;margin:0;text-align:center!important;font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;font-weight:800;font-size:18px;line-height:1.4;color:#a81c24}
 @media(max-width:600px){.auth-card .school .logo{width:96px}.school-name{font-size:16px}}
+/* الجزء العلوي في الجوال: حجم يتناسب مع عرض الشاشة */
+@media(max-width:600px){
+  .welcome h1{font-size:clamp(20px,6.6vw,26px)!important;margin:10px 0 12px!important}
+  .welcome h1 span{margin-top:clamp(10px,3.6vw,16px)!important}
+  .welcome .org{font-size:clamp(11px,3.2vw,13px)}
+  .welcome .quote.qx{padding:12px 14px;gap:6px}
+  .welcome .qicon{width:clamp(40px,12vw,52px);height:clamp(40px,12vw,52px)}
+  .welcome .quote p{font-size:clamp(14px,4.2vw,16px)!important}
+  .school-name{font-size:clamp(14px,4.4vw,17px)}
+}
