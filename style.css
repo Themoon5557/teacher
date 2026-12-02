@@ -473,3 +473,14 @@ input.locked{background:#eef1ec;color:#6b766d;border-style:dashed;cursor:not-all
   .auth-card form>p.muted.small{display:none}
   .auth-card #fFg>p.muted.small{display:block;margin:0 0 2px;font-size:13px}
 }
+/* الجوال: البطاقة البيضاء في الأسفل فوق حقوق النسخ مباشرة، والمساحة العلوية للترحيب والعبارات */
+@media(max-width:600px){
+  .auth{display:flex;flex-direction:column;align-items:stretch;min-height:100vh;min-height:100dvh;padding:14px 12px calc(6px + env(safe-area-inset-bottom))}
+  .auth-in{flex:1;display:flex;flex-direction:column;gap:12px}
+  .welcome{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:10px;min-height:200px}
+  .welcome .quote.qx{flex-direction:column;text-align:center;gap:6px;padding:12px 14px;width:100%}
+  .welcome .qicon{width:46px!important;height:46px!important}
+  .welcome .quote p{font-size:clamp(14px,4.2vw,16px)!important}
+  .auth-card{margin-top:auto}
+  .auth-ft{margin-top:8px}
+}
