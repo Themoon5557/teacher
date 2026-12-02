@@ -16,7 +16,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261202225513">
+<link rel="stylesheet" href="style.css?v=20261202225747">
 </head>
 <body>
 <main class="auth">
@@ -89,7 +89,7 @@
   <footer class="auth-ft">© مجموعة المشكاة التعليمية<span class="by" dir="ltr">By: MOHAMED ELKHOULI</span></footer>
 </main>
 
-<script src="app.js?v=20261202225513"></script>
+<script src="app.js?v=20261202225747"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -104,7 +104,8 @@ function go(u){location.href=u.role==='admin'?'admin.html':'teacher.html'}
 function tab(up){
   $('tabIn').setAttribute('aria-selected',!up);$('tabUp').setAttribute('aria-selected',up);
   $('fIn').classList.toggle('hide',up);$('fUp').classList.toggle('hide',!up);$('fFg').classList.add('hide');
-  (up?$('upName'):$('inLogin')).focus();
+  if(innerWidth<600)document.querySelector('.auth-card').scrollIntoView({behavior:'smooth',block:'start'});
+  (up?$('upName'):$('inLogin')).focus({preventScroll:true});
 }
 $('tabIn').onclick=()=>tab(false);$('tabUp').onclick=()=>tab(true);
 if(location.hash==='#signup')tab(true);

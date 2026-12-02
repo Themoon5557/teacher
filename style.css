@@ -445,3 +445,31 @@ input.locked{background:#eef1ec;color:#6b766d;border-style:dashed;cursor:not-all
 .school-name{color:inherit}
 .school-name .sn1{color:#4f9a45;opacity:1;font-weight:700;letter-spacing:.02em}
 .school-name .sn2{color:#a81c24}
+/* ===== بطاقة الدخول والتسجيل مضغوطة على الجوال لتظهر كاملة في شاشة واحدة ===== */
+@media(max-width:600px){
+  .auth{padding-top:12px}
+  .auth-in{gap:12px}
+  .welcome .org{padding:3px 10px}
+  .welcome h1{margin:8px 0 8px!important}
+  .welcome h1 span{margin-top:6px!important}
+  .welcome .quote.qx{flex-direction:row;align-items:center;text-align:start;gap:10px;padding:8px 12px}
+  .welcome .qicon{width:34px!important;height:34px!important;flex:none}
+  .welcome .quote p{font-size:14px!important;line-height:1.5}
+  .auth-card{padding:12px 16px 14px}
+  .auth-card .school{margin-bottom:8px}
+  .auth-card .school .logo{width:62px;margin-bottom:2px}
+  .school-name{font-size:15px;line-height:1.35}
+  .seg{margin-bottom:0}.seg button{min-height:38px;font-size:15px}
+  .auth-card label{margin:8px 0 4px;font-size:14px}
+  .auth-card input,.auth-card select{min-height:44px;padding:8px 12px}
+  .auth-card .pw button{min-height:36px}
+  .auth-card .err{min-height:0;margin:4px 0}
+  .auth-card .err:empty{display:none}
+  .auth-card button.pri.full{min-height:44px;margin-top:10px}
+  .auth-card .two{gap:0 10px}
+  .auth-card #fUp .two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .auth-card .linkbtn{margin:6px auto 0;min-height:32px;font-size:14px}
+  .auth-card .install-btn{min-height:40px;margin-top:6px;font-size:14px}
+  .auth-card form>p.muted.small{display:none}
+  .auth-card #fFg>p.muted.small{display:block;margin:0 0 2px;font-size:13px}
+}
