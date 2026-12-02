@@ -439,3 +439,5 @@ input.locked{background:#eef1ec;color:#6b766d;border-style:dashed;cursor:not-all
 .inst-steps{margin:14px 0;padding-inline-start:22px;line-height:1.9}
 .ios-share{display:inline-grid;place-items:center;width:22px;height:22px;border:1.5px solid currentColor;border-radius:5px;font-size:12px}
 @media(max-width:600px){.install-sm{padding:0 8px}}
+.school-name .sn1{display:block;font-weight:500;font-size:.82em;opacity:.9}
+.school-name .sn2{display:block;font-weight:800}
