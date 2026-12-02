@@ -9,7 +9,7 @@
 <link rel="icon" href="emblem.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261202215749">
+<link rel="stylesheet" href="style.css?v=20261202220941">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body class="wide">
@@ -41,7 +41,7 @@
   <!-- لوحة المعلومات -->
   <section id="vDash" class="hide fade">
     <div class="row no-print" style="margin-bottom:14px"><h2 class="sp">نظرة عامة</h2><button id="bDashXl" class="pri">تقرير Excel شامل</button><button id="bDashPr">طباعة</button><button id="bDashRf">تحديث</button></div>
-    <div class="card alert-card hide no-print" id="reqCard" style="margin-bottom:18px"><div class="card-h"><h2>طلبات استعادة كلمة المرور</h2><span class="pill red" id="reqN"></span></div><div id="reqList"></div></div>
+    <div class="card alert-card hide no-print" id="reqCard" style="margin-bottom:18px"><div class="card-h"><h2>إشعارات كلمات المرور</h2><span class="pill red" id="reqN"></span></div><div id="reqList"></div></div>
     <div class="kpis" id="kpis"></div>
     <div class="grid g21">
       <div class="card"><h2>النشاط في آخر 14 يوماً</h2><div id="chDaily"></div></div>
@@ -129,7 +129,7 @@
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261202215749"></script>
+<script src="app.js?v=20261202220941"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -158,12 +158,13 @@ async function loadDash(){O=await call('admin_overview',{});if(!$('vDash').class
 let REQ=[];
 async function loadReqs(){try{REQ=await call('admin_password_requests',{});}catch(e){return}if(!Array.isArray(REQ))REQ=[];
   const n=REQ.length;$('reqCount').textContent=n;$('reqCount').classList.toggle('hide',!n);$('reqCard').classList.toggle('hide',!n);$('reqN').textContent=n+' طلب';
-  $('reqList').innerHTML=REQ.map(r=>{const match=r.account_name&&r.account_name.replace(/\s+/g,' ').trim()===r.typed_name.replace(/\s+/g,' ').trim();
-    return `<div class="req"><div class="who"><b>${esc(r.account_name||r.typed_name)}</b> ${match?'':'<span class="pill gold" title="الاسم المكتوب في الطلب">كتب: '+esc(r.typed_name)+'</span>'}<div class="muted small"><span class="l">${esc(r.phone)}</span> • ${esc(r.subject||'')} • ${esc(fmtDateTime(r.created_at))}</div></div><button class="sm pri" data-rq="${r.id}">تعيين كلمة مرور جديدة</button><button class="sm" data-rqx="${r.id}">تجاهل</button></div>`}).join('');
+  $('reqList').innerHTML=REQ.map(r=>{const nm=esc(r.account_name||r.typed_name),meta=`<div class="muted small"><span class="l">${esc(r.phone)}</span> • ${esc(r.subject||'')} • ${esc(fmtDateTime(r.created_at))}</div>`;
+    if(r.status==='auto')return `<div class="req"><div class="who"><b>${nm}</b> <span class="pill ok">أُعيدت كلمة المرور تلقائياً</span> ${r.still_temp?'<span class="pill gold">لم يغيّرها بعد</span>':'<span class="pill">اختار كلمة جديدة</span>'}${meta}</div><button class="sm" data-rqx="${r.id}">تم الاطلاع</button></div>`;
+    return `<div class="req"><div class="who"><b>${nm}</b> <span class="pill red">طلب يحتاج تحققاً</span> ${r.account_name?'<span class="pill gold">كتب: '+esc(r.typed_name)+'</span>':''}${meta}</div><button class="sm pri" data-rq="${r.id}">تعيين كلمة مرور جديدة</button><button class="sm" data-rqx="${r.id}">تجاهل</button></div>`}).join('');
 }
 $('reqList').addEventListener('click',async e=>{
   const b=e.target.closest('[data-rq],[data-rqx]');if(!b)return;
-  if(b.dataset.rqx){if(!confirm2(b))return;await call('admin_resolve_password_request',{p_id:+b.dataset.rqx,p_new_password:null});toast('تم تجاهل الطلب');loadReqs();return}
+  if(b.dataset.rqx){await call('admin_resolve_password_request',{p_id:+b.dataset.rqx,p_new_password:null});toast('تم');loadReqs();return}
   const r=REQ.find(x=>x.id==b.dataset.rq);if(!r)return;
   modal('كلمة مرور جديدة: '+(r.account_name||r.typed_name),`<form id="fRq"><p class="muted small" style="margin-top:0">تأكد أن الطلب من المعلم نفسه قبل الإرسال، فقد يكتب أي شخص رقم جوال غيره.</p><label for="rqP">كلمة المرور الجديدة</label><input id="rqP" dir="ltr" value="${Math.random().toString().slice(2,8)}"><p class="err" id="rqErr"></p><button class="pri full">حفظ وإرسالها عبر واتساب</button></form>`);
   $('fRq').onsubmit=async ev=>{ev.preventDefault();const p=$('rqP').value.trim();const x=await call('admin_resolve_password_request',{p_id:r.id,p_new_password:p});if(x.error)return $('rqErr').textContent=x.error;
@@ -225,11 +226,11 @@ function renderRes(){
   let rk=0;
   $('cTable').innerHTML=list.length?'<table class="stack"><thead><tr><th>الترتيب</th><th>المعلم</th><th>الجوال</th><th>المرحلة</th><th>التخصص</th><th>الدرجة</th><th>النسبة</th><th>الوقت</th><th class="no-print"></th></tr></thead><tbody>'+list.map(a=>{const d=a.status==='done';if(d)rk++;
     const det=a.answers.map(x=>{const q=qm[x.q];return `<li>${x.ok?'<span style="color:var(--ok)">✔</span>':'<span style="color:var(--red)">✘</span>'} س${q?q.n:'?'}: ${esc(q?q.body:'سؤال محذوف')} — ${x.c==null?'<span class="pill red">انتهى الوقت</span>':esc(q?q.options[x.c]:'')} <span class="muted">(${Math.round(x.ms/1000)} ث)</span></li>`}).join('');
-    return `<tr class="${d&&rk===1?'r1':''}"><td class="rk">${d?medal(rk):'—'}</td><td><b>${esc(a.name)}</b> ${d?'':'<span class="pill red">يجيب الآن '+a.current_idx+'/'+a.total+'</span>'}<details><summary>تفاصيل الإجابات</summary><ul class="det">${det||'<li class="muted">لا إجابات بعد</li>'}</ul></details></td><td class="n"><a href="tel:${esc(a.phone)}" class="l">${esc(a.phone)}</a><br><a class="small no-print" href="https://wa.me/966${esc(a.phone.replace(/^0/,''))}" target="_blank" rel="noopener">واتساب</a></td><td>${esc(a.stage)}</td><td>${esc(a.subject)}</td><td class="n"><span class="l"><b>${a.score}</b> / ${a.total}</span></td><td class="n">${Math.round(a.score/a.total*100)}%</td><td class="n">${fmtTime(a.total_ms)}</td><td class="no-print"><button class="sm" data-retake="${esc(a.id)}">إتاحة إعادة المحاولة</button>${a.resets?`<div class="muted small">أُتيحت ${a.resets} مرة</div>`:''}</td></tr>`}).join('')+'</tbody></table><p class="muted small no-print">لا يستطيع المعلم إعادة المسابقة إلا إذا ضغطت «إتاحة إعادة المحاولة». تُحذف محاولته الحالية من الترتيب، وتُحفظ درجته السابقة في سجل الإتاحات.</p>':'<div class="empty"><img src="emblem.png" alt="">لا توجد مشاركات بعد.</div>';
+    return `<tr class="${d&&rk===1?'r1':''}"><td class="rk">${d?medal(rk):'—'}</td><td><b>${esc(a.name)}</b> ${d?'':'<span class="pill red">يجيب الآن '+a.current_idx+'/'+a.total+'</span>'}<details><summary>تفاصيل الإجابات</summary><ul class="det">${det||'<li class="muted">لا إجابات بعد</li>'}</ul></details></td><td class="n"><a href="tel:${esc(a.phone)}" class="l">${esc(a.phone)}</a><br><a class="small no-print" href="https://wa.me/966${esc(a.phone.replace(/^0/,''))}" target="_blank" rel="noopener">واتساب</a></td><td>${esc(a.stage)}</td><td>${esc(a.subject)}</td><td class="n"><span class="l"><b>${a.score}</b> / ${a.total}</span></td><td class="n">${Math.round(a.score/a.total*100)}%</td><td class="n">${fmtTime(a.total_ms)}</td><td class="no-print"><button class="sm" data-retake="${esc(a.id)}">حذف المشاركة</button>${a.resets?`<div class="muted small">أُتيحت ${a.resets} مرة</div>`:''}</td></tr>`}).join('')+'</tbody></table><p class="muted small no-print">«حذف المشاركة» يحذف محاولة المعلم من النتائج والترتيب، فيستطيع المشاركة في المسابقة مرة أخرى. تُحفظ درجته المحذوفة في سجل داخلي.</p>':'<div class="empty"><img src="emblem.png" alt="">لا توجد مشاركات بعد.</div>';
   const ans=list.flatMap(a=>a.answers);
   $('cQs').innerHTML=bars(C.questions.map((q,i)=>{const a=ans.filter(x=>x.q===q.id),p=a.length?Math.round(a.filter(x=>x.ok).length/a.length*100):0;return {k:'س'+(i+1)+': '+q.body,v:p,t:a.length?p+'%':'—',c:a.length&&p<50?'red':''}}),100);
 }
-$('cTable').addEventListener('click',async e=>{const b=e.target.closest('[data-retake]');if(!b)return;if(!confirm2(b)){b.textContent='تأكيد الإتاحة؟';return}b.disabled=true;try{const r=await call('admin_allow_retake',{p_attempt:b.dataset.retake});if(r.error){toast(r.error,true);b.disabled=false;return}toast('أُتيحت إعادة المحاولة للمعلم');await loadComp();renderRes()}catch(x){b.disabled=false}});
+$('cTable').addEventListener('click',async e=>{const b=e.target.closest('[data-retake]');if(!b)return;if(!confirm2(b)){b.textContent='تأكيد الحذف؟';return}b.disabled=true;try{const r=await call('admin_allow_retake',{p_attempt:b.dataset.retake});if(r.error){toast(r.error,true);b.disabled=false;return}toast('حُذفت المشاركة، ويستطيع المعلم المشاركة مرة أخرى');await loadComp();renderRes()}catch(x){b.disabled=false}});
 function confirm2(b){if(b.dataset.c==='1')return true;b.dataset.c='1';b._t=b.textContent;b.textContent='تأكيد؟';setTimeout(()=>{if(b.isConnected){b.dataset.c='';b.textContent=b._t}},4000);return false}
 $('bCompPr').onclick=()=>{document.querySelectorAll('#cTable details').forEach(d=>d.open=false);$('phTitle').textContent='تقرير نتائج: '+C.competition.title;window.print()};
 

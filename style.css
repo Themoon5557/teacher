@@ -375,3 +375,5 @@ input.locked{background:#eef1ec;color:#6b766d;border-style:dashed;cursor:not-all
 .req:last-child{border-bottom:0}
 .req .who{flex:1 1 220px}
 .alert-card{border-color:#efc9c4;background:linear-gradient(0deg,#fff,#fff8f6)}
+.lbtabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+#lbSec .lb tr.me td{background:var(--gold-bg)}

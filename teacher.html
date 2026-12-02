@@ -8,7 +8,7 @@
 <link rel="icon" href="emblem.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261202215749">
+<link rel="stylesheet" href="style.css?v=20261202220941">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -39,6 +39,10 @@
     <h2 class="sec-t">مسابقاتك</h2>
     <div class="comps" id="comps"></div>
     <p class="muted small center" id="upd" style="margin-top:14px"></p>
+    <section id="lbSec" class="hide" style="margin-top:26px">
+      <h2 class="sec-t">لوحة الصدارة <span class="muted small" style="font-weight:400">أول 10 مشاركين</span></h2>
+      <div class="card"><div class="lbtabs" id="lbTabs"></div><div id="lbBody"></div></div>
+    </section>
   </section>
 
   <!-- قبل البدء -->
@@ -102,7 +106,7 @@
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261202215749"></script>
+<script src="app.js?v=20261202220941"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -115,6 +119,7 @@ $('bOut').onclick=()=>Session.logout();
   S=await requireRole('teacher');if(!S)return;
   aiBackground($('bg'),{density:.00012});rotateQuotes($('quote'),10000,$('qIcon'));
   try{await loadHome()}catch(e){return}
+  if(H.user.must_change)forceNewPassword();
   const live=H.competitions.find(c=>c.my&&c.my.status==='in_progress');
   if(live){cur=live;toast('لديك مسابقة لم تكتمل، نكمل من حيث توقفت');enterQuiz()}else show('vHome');
   // تحديث الترتيب تلقائياً كل 30 ثانية
@@ -133,7 +138,7 @@ async function loadHome(){
   $('hello').textContent='أ. '+u.name;
   $('helloSub').textContent=[u.subject,u.stage?'المرحلة '+u.stage:''].filter(Boolean).join(' • ');
   $('comps').innerHTML=H.competitions.map(card).join('')||'<div class="card empty" style="grid-column:1/-1"><img src="emblem.png" alt="">لا توجد مسابقات متاحة لك الآن. ترقّب التحديات القادمة.</div>';
-  fitTitles();$('upd').textContent='يتحدّث ترتيبك تلقائياً • آخر تحديث '+new Date().toLocaleTimeString('ar-SA-u-ca-gregory',{hour:'2-digit',minute:'2-digit'});
+  loadBoards();fitTitles();$('upd').textContent='يتحدّث ترتيبك تلقائياً • آخر تحديث '+new Date().toLocaleTimeString('ar-SA-u-ca-gregory',{hour:'2-digit',minute:'2-digit'});
 }
 function card(c){
   const m=c.my,done=m&&m.status==='done';
@@ -158,12 +163,35 @@ document.addEventListener('click',e=>{
 
 /* ===== نافذة ===== */
 function modal(t,html){$('mTitle').textContent=t;$('mBody').innerHTML=html;$('modal').classList.remove('hide')}
-function closeModal(){$('modal').classList.add('hide')}
+function closeModal(){if($('modal').dataset.lock==='1')return;$('modal').classList.add('hide')}
 $('mClose').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 function lbTable(rows){return rows.length?'<table class="lb"><tbody>'+rows.map(x=>`<tr class="${x.rank==1?'r1':''} ${x.me?'me':''}"><td class="rk">${medal(x.rank)}</td><td>${esc(x.name)}${x.me?' <span class="pill gold">أنت</span>':''}<div class="muted small">${esc(x.subject)}</div></td><td class="n"><span class="l">${x.score} / ${x.total}</span><div class="muted small">${fmtTime(x.total_ms)}</div></td></tr>`).join('')+'</tbody></table>':'<p class="muted">لا توجد نتائج بعد.</p>'}
 async function leaderboard(id){modal('لوحة الشرف','<div class="spin"></div>');try{const r=await call('comp_leaderboard',{p_comp:id});$('mTitle').textContent='لوحة الشرف';$('mBody').innerHTML=`<p class="muted small" style="margin:0 0 8px">${esc(r.title)} • أفضل 10</p>`+lbTable(r.rows)}catch(x){$('mBody').textContent='تعذّر التحميل'}}
 async function review(id){modal('مراجعة إجاباتي','<div class="spin"></div>');try{const r=await call('my_review',{p_attempt:id});if(r.error)return $('mBody').textContent=r.error;
   $('mBody').innerHTML=r.items.map((it,i)=>`<div class="qitem"><b>${i+1}. ${esc(it.body)}</b> ${it.ok?'<span class="pill ok">صحيحة</span>':it.choice==null?'<span class="pill red">انتهى الوقت</span>':'<span class="pill red">خاطئة</span>'}<ol>${it.options.map((o,k)=>`<li class="${k===it.correct?'c':''}" style="${k===it.choice&&!it.ok?'color:var(--red);text-decoration:line-through':''}">${esc(o)}${k===it.correct?' ✔':''}</li>`).join('')}</ol></div>`).join('')}catch(x){$('mBody').textContent='تعذّر التحميل'}}
+
+
+/* ===== لوحة الصدارة ===== */
+let BOARDS=[],boardId=null;
+async function loadBoards(){
+  try{const r=await call('teacher_leaderboards',{});if(!Array.isArray(r))return;BOARDS=r.filter(b=>b.rows&&b.rows.length)}catch(e){return}
+  $('lbSec').classList.toggle('hide',!BOARDS.length);if(!BOARDS.length)return;
+  if(!BOARDS.find(b=>b.id===boardId))boardId=BOARDS[0].id;
+  $('lbTabs').innerHTML=BOARDS.length>1?BOARDS.map(b=>`<button class="sm ${b.id===boardId?'pri':''}" data-board="${b.id}">${esc(b.title.split(':')[0])}</button>`).join(''):'';
+  const b=BOARDS.find(x=>x.id===boardId);
+  $('lbBody').innerHTML=(BOARDS.length>1?'':`<p class="muted small center" style="margin:0 0 8px">${esc(b.title)}</p>`)+lbTable(b.rows);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-board]');if(b){boardId=+b.dataset.board;loadBoards()}});
+
+/* ===== كلمة مرور مؤقتة: يُطلب تغييرها ===== */
+function forceNewPassword(){
+  modal('اختر كلمة مرور جديدة',`<form id="fForce"><div class="okbox" style="margin-top:0">دخلت بكلمة مرور مؤقتة (رقم جوالك). اختر الآن كلمة مرور جديدة خاصة بك.</div><label for="fNew">كلمة المرور الجديدة</label><input id="fNew" type="password" dir="ltr" placeholder="6 أحرف أو أرقام على الأقل" autocomplete="new-password"><label for="fNew2">تأكيدها</label><input id="fNew2" type="password" dir="ltr" placeholder="أعد كتابة كلمة المرور" autocomplete="new-password"><p class="err" id="fErr"></p><button class="pri full">حفظ كلمة المرور</button></form>`);
+  $('mClose').classList.add('hide');$('modal').dataset.lock='1';
+  $('fForce').onsubmit=async e=>{e.preventDefault();const a=$('fNew').value,b=$('fNew2').value;
+    if(a.length<6)return $('fErr').textContent='6 أحرف أو أرقام على الأقل';if(a!==b)return $('fErr').textContent='كلمتا المرور غير متطابقتين';
+    try{const r=await call('change_password',{p_old:H.user.login,p_new:a});if(r.error)return $('fErr').textContent=r.error;
+      H.user.must_change=false;$('modal').dataset.lock='';$('mClose').classList.remove('hide');closeModal();toast('تم حفظ كلمة المرور الجديدة')}catch(x){}};
+}
 
 /* ===== حسابي ===== */
 $('bAcc').onclick=()=>{const u=H.user;

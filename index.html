@@ -9,7 +9,7 @@
 <link rel="icon" href="emblem.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261202215749">
+<link rel="stylesheet" href="style.css?v=20261202220941">
 </head>
 <body>
 <main class="auth">
@@ -66,13 +66,13 @@
 
       <form id="fFg" novalidate class="hide fade">
         <h3 class="center" style="margin:4px 0 6px">استعادة كلمة المرور</h3>
-        <p class="muted small center" style="margin:0 0 6px">اكتب رقم جوالك واسمك، وستتواصل معك إدارة المسابقات على الجوال نفسه بكلمة مرور جديدة.</p>
+        <p class="muted small center" style="margin:0 0 6px">اكتب رقم جوالك واسمك الثلاثي كما سجّلتهما، فتُعاد كلمة المرور إلى رقم جوالك نفسه، ثم تختار كلمة مرور جديدة بعد الدخول.</p>
         <label for="fgPhone">رقم الجوال المسجّل</label>
         <input id="fgPhone" dir="ltr" inputmode="tel" placeholder="مثال: 0551234567" maxlength="14" data-phone>
         <label for="fgName">الاسم الثلاثي</label>
         <input id="fgName" maxlength="80" placeholder="كما كتبته عند التسجيل">
         <p class="err" id="fgErr" role="alert"></p>
-        <div id="fgOk" class="okbox hide">وصل طلبك إلى إدارة المسابقات. ستصلك كلمة المرور الجديدة على جوالك قريباً، ثم سجّل الدخول بها ويمكنك تغييرها من «حسابي».</div>
+        <div id="fgOk" class="okbox hide"></div><button type="button" class="pri full hide" id="bFgLogin">الدخول الآن</button>
         <button class="pri full" id="bFg">إرسال الطلب</button>
         <button type="button" class="linkbtn" id="bFgBack">رجوع لتسجيل الدخول</button>
       </form>
@@ -81,7 +81,7 @@
   <footer class="auth-ft">© مجموعة المشكاة التعليمية<span class="by" dir="ltr">By: MOHAMED ELKHOULI</span></footer>
 </main>
 
-<script src="app.js?v=20261202215749"></script>
+<script src="app.js?v=20261202220941"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -100,7 +100,7 @@ function tab(up){
 }
 $('tabIn').onclick=()=>tab(false);$('tabUp').onclick=()=>tab(true);
 if(location.hash==='#signup')tab(true);
-$('bForgot').onclick=()=>{$('fIn').classList.add('hide');$('fFg').classList.remove('hide');$('fgOk').classList.add('hide');$('bFg').classList.remove('hide');$('fgErr').textContent='';const v=$('inLogin').value.trim();if(/^\d/.test(v))$('fgPhone').value=v;$('fgPhone').focus()};
+$('bForgot').onclick=()=>{$('fIn').classList.add('hide');$('fFg').classList.remove('hide');$('fgOk').classList.add('hide');$('bFgLogin').classList.add('hide');$('bFg').classList.remove('hide');$('fgErr').textContent='';const v=$('inLogin').value.trim();if(/^\d/.test(v))$('fgPhone').value=v;$('fgPhone').focus()};
 $('bFgBack').onclick=()=>tab(false);
 $('fFg').addEventListener('submit',async e=>{
   e.preventDefault();$('fgErr').textContent='';
@@ -110,6 +110,8 @@ $('fFg').addEventListener('submit',async e=>{
   const b=$('bFg');b.disabled=true;
   try{const r=await rpc('request_password_reset',{p_phone:ph,p_name:nm});if(r.error){$('fgErr').textContent=r.error;return}
     $('fgOk').classList.remove('hide');b.classList.add('hide');
+    if(r.reset){$('fgOk').innerHTML='تمت إعادة تعيين كلمة المرور.<br>ادخل الآن بـ<b>رقم جوالك</b> في خانة الجوال وفي خانة كلمة المرور، وسيُطلب منك اختيار كلمة مرور جديدة.';$('bFgLogin').classList.remove('hide');$('bFgLogin').onclick=()=>{tab(false);$('inLogin').value=ph;$('inPass').value=toArabicDigitsOff(ph).replace(/\D/g,'').replace(/^(00966|966)/,'0').replace(/^5/,'05');$('inPass').focus()}}
+    else $('fgOk').textContent='وصل طلبك إلى إدارة المسابقات، وستتواصل معك على جوالك بكلمة مرور جديدة. تأكد أن اسمك مكتوب كما سجّلته إن أردت الاستعادة الفورية.';
   }catch(x){$('fgErr').textContent='تعذّر الاتصال بالخادم، تحقق من الإنترنت'}finally{b.disabled=false}
 });
 
