@@ -484,3 +484,4 @@ input.locked{background:#eef1ec;color:#6b766d;border-style:dashed;cursor:not-all
   .auth-card{margin-top:auto}
   .auth-ft{margin-top:8px}
 }
+.welcome .org,.auth-ft{font-weight:700}
