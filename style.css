@@ -485,3 +485,23 @@ input.locked{background:#eef1ec;color:#6b766d;border-style:dashed;cursor:not-all
   .auth-ft{margin-top:8px}
 }
 .welcome .org,.auth-ft{font-weight:700}
+/* الجوال: ملء المساحة العلوية وضبط سطري الترحيب */
+@media(max-width:600px){
+  .welcome{justify-content:flex-start;gap:12px}
+  .welcome h1{font-size:clamp(22px,7vw,30px)!important;line-height:1.3!important;margin:6px 0 0!important}
+  .welcome h1 span{display:block;margin-top:2px!important}
+  .welcome .quote.qx{flex:1 1 auto;justify-content:center;gap:10px;padding:14px;min-height:110px}
+  .welcome .qicon{width:clamp(46px,14vw,64px)!important;height:clamp(46px,14vw,64px)!important}
+  .welcome .quote p{font-size:clamp(15px,4.6vw,18px)!important}
+}
+@media(max-width:600px) and (min-height:780px){
+  .feats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;width:100%}
+  .feats div{padding:8px 6px;font-size:12px;text-align:center}
+  .feats b{font-size:16px}
+}
+@media(max-width:600px) and (max-height:760px){
+  .welcome .quote.qx{min-height:0;padding:10px 12px}
+  .welcome .qicon{width:40px!important;height:40px!important}
+  .welcome h1{font-size:clamp(20px,6.4vw,26px)!important}
+}
+@media(max-width:600px){.welcome .quote.qx{width:100%!important;max-width:none}}
