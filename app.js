@@ -64,6 +64,11 @@ window.ICONS = {
   team: `<svg viewBox="0 0 64 64"><circle cx="18" cy="22" r="7" fill="${GL}"/><circle cx="46" cy="22" r="7" fill="${GL}"/><circle cx="32" cy="17" r="8" fill="${Y}"/><path d="M6 50c0-9 5-16 12-16s12 7 12 16zM34 50c0-9 5-16 12-16s12 7 12 16z" fill="${G}"/><path d="M18 54c0-11 6-20 14-20s14 9 14 20z" fill="${R}"/></svg>`,
   target: `<svg viewBox="0 0 64 64"><circle cx="30" cy="34" r="24" fill="${W}"/><circle cx="30" cy="34" r="17" fill="${R}"/><circle cx="30" cy="34" r="10" fill="${W}"/><circle cx="30" cy="34" r="4" fill="${R}"/><path d="M30 34L56 8" stroke="${YD}" stroke-width="3.5" stroke-linecap="round"/><path d="M50 6l8-2-2 8z" fill="${G}"/></svg>`,
   cap: `<svg viewBox="0 0 64 64"><path d="M32 10L2 24l30 14 30-14z" fill="${G}"/><path d="M14 30v12c0 5 8 10 18 10s18-5 18-10V30L32 38z" fill="${GL}"/><path d="M56 26v16" stroke="${Y}" stroke-width="3"/><circle cx="56" cy="45" r="4" fill="${Y}"/></svg>`,
+  star: `<svg viewBox="0 0 64 64"><path d="M32 5l7.6 15.4 17 2.5-12.3 12 2.9 16.9L32 43.8l-15.2 8 2.9-16.9-12.3-12 17-2.5z" fill="${Y}"/><path d="M32 13l4.8 9.8 10.8 1.6" fill="none" stroke="${W}" stroke-width="2.5" stroke-linecap="round" opacity=".7"/><circle cx="52" cy="50" r="4" fill="${GL}"/><circle cx="11" cy="50" r="3" fill="${R}"/></svg>`,
+  sun: `<svg viewBox="0 0 64 64"><g stroke="${Y}" stroke-width="4" stroke-linecap="round"><path d="M32 4v7M32 53v7M4 32h7M53 32h7M12 12l5 5M47 47l5 5M52 12l-5 5M17 47l-5 5"/></g><circle cx="32" cy="32" r="14" fill="${R}"/><path d="M25 27a9 9 0 0 1 9-6" stroke="${W}" stroke-width="3" stroke-linecap="round" fill="none" opacity=".6"/></svg>`,
+  torch: `<svg viewBox="0 0 64 64"><path d="M32 4c8 9 10 15 6 22-2 3-6 4-6 4s-4-1-6-4c-4-7-2-13 6-22z" fill="${R}"/><path d="M32 14c4 5 5 9 2 13-1 1.5-2 2-2 2s-1-.5-2-2c-3-4-2-8 2-13z" fill="${Y}"/><path d="M22 32h20l-4 8H26z" fill="${YD}"/><path d="M27 40h10l-3 20h-4z" fill="${G}"/></svg>`,
+  mountain: `<svg viewBox="0 0 64 64"><path d="M2 56l20-30 9 13 8-11 23 28z" fill="${G}"/><path d="M22 26l6 9-4 3-3-4-4 4-3-2z" fill="${W}"/><path d="M39 17v13" stroke="${YD}" stroke-width="3" stroke-linecap="round"/><path d="M39 17h14l-4 4 4 4H39z" fill="${R}"/><path d="M2 56h60" stroke="${GL}" stroke-width="3" stroke-linecap="round"/></svg>`,
+  gem: `<svg viewBox="0 0 64 64"><path d="M16 10h32l12 16-28 32L4 26z" fill="${GL}"/><path d="M4 26h56L32 58z" fill="${G}"/><path d="M16 10l8 16 8-16 8 16 8-16M24 26l8 32 8-32" fill="none" stroke="${W}" stroke-width="2" opacity=".7"/><path d="M52 4l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="${Y}"/></svg>`,
   trophy: `<svg viewBox="0 0 64 64"><path d="M18 8h28v14a14 14 0 0 1-28 0z" fill="${Y}"/><path d="M18 12H8c0 10 5 15 12 16M46 12h10c0 10-5 15-12 16" fill="none" stroke="${YD}" stroke-width="3.5"/><rect x="28" y="36" width="8" height="10" fill="${YD}"/><rect x="18" y="46" width="28" height="9" rx="3" fill="${G}"/><path d="M32 13l2.5 5 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.5-.8z" fill="${W}"/></svg>`
 };
 window.QUOTES = [
@@ -76,7 +81,12 @@ window.QUOTES = [
   { t: 'نتعلّم معاً… لننمو معاً', i: 'team' },
   { t: 'الثقة تُبنى بالمعرفة، والمعرفة تُبنى بالممارسة', i: 'target' },
   { t: 'المعلم الذي يتعلم كل يوم يعلّم أفضل كل يوم', i: 'cap' },
-  { t: 'تعليم… وأكثر', i: 'trophy' }
+  { t: 'تعليم… وأكثر', i: 'trophy' },
+  { t: 'الإبداع يبدأ بسؤال، والتميّز يبدأ بخطوة', i: 'star' },
+  { t: 'كل يوم في الفصل فرصة جديدة لصناعة أثر', i: 'sun' },
+  { t: 'المعلم الشغوف يشعل في طلابه حب المعرفة', i: 'torch' },
+  { t: 'معاً نرتقي بالتعليم إلى آفاق جديدة', i: 'mountain' },
+  { t: 'استثمر في معرفتك، فهي الكنز الذي يكبر كلما أعطيت', i: 'gem' }
 ];
 // تعرض العبارة ورسمتها، وتبقى كل عبارة 10 ثوانٍ افتراضياً
 window.rotateQuotes = function (el, ms, iconEl) {
