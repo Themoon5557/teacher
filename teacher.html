@@ -8,7 +8,7 @@
 <link rel="icon" href="emblem.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261202213258">
+<link rel="stylesheet" href="style.css?v=20261202214158">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -101,7 +101,7 @@
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261202213258"></script>
+<script src="app.js?v=20261202214158"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -132,7 +132,7 @@ async function loadHome(){
   $('hello').textContent='أ. '+u.name;
   $('helloSub').textContent=[u.subject,u.stage?'المرحلة '+u.stage:''].filter(Boolean).join(' • ');
   $('comps').innerHTML=H.competitions.map(card).join('')||'<div class="card empty" style="grid-column:1/-1"><img src="emblem.png" alt="">لا توجد مسابقات متاحة لك الآن. ترقّب التحديات القادمة.</div>';
-  $('upd').textContent='يتحدّث ترتيبك تلقائياً • آخر تحديث '+new Date().toLocaleTimeString('ar-SA-u-ca-gregory',{hour:'2-digit',minute:'2-digit'});
+  fitTitles();$('upd').textContent='يتحدّث ترتيبك تلقائياً • آخر تحديث '+new Date().toLocaleTimeString('ar-SA-u-ca-gregory',{hour:'2-digit',minute:'2-digit'});
 }
 function card(c){
   const m=c.my,done=m&&m.status==='done';
@@ -146,7 +146,7 @@ function card(c){
   }else if(m)foot=`<button class="pri full" data-go="${c.id}">أكمل المسابقة</button>`;
   else if(c.available)foot=`<button class="pri full" data-go="${c.id}" ${c.q_count?'':'disabled'}>ابدأ المسابقة</button>`;
   else foot=c.participants?`<button class="sm" data-lb="${c.id}">لوحة الشرف</button>`:'';
-  return `<article class="comp ${c.available&&!done?'live':''}"><div class="meta">${st}<span class="muted small">${c.q_count} سؤال • دقيقة لكل سؤال</span></div><h3>${esc(c.title)}</h3>${!done&&c.description?`<p>${esc(c.description)}</p>`:''}${body}${foot?`<div class="foot">${foot}</div>`:''}</article>`;
+  return `<article class="comp ${c.available&&!done?'live':''}"><div class="meta">${st}<span class="muted small">${c.q_count} سؤال • دقيقة لكل سؤال</span></div><h3 class="ctitle">${titleHTML(c.title)}</h3>${!done&&c.description?`<p>${esc(c.description)}</p>`:''}${body}${foot?`<div class="foot">${foot}</div>`:''}</article>`;
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-go],[data-lb],[data-rv]');if(!b)return;
@@ -174,9 +174,9 @@ $('bAcc').onclick=()=>{const u=H.user;
 
 /* ===== المسابقة ===== */
 function intro(){
-  $('iStage').textContent=cur.stage_target==='الكل'?'جميع المراحل':'المرحلة '+cur.stage_target;$('iTitle').textContent=cur.title;
+  $('iStage').textContent=cur.stage_target==='الكل'?'جميع المراحل':'المرحلة '+cur.stage_target;$('iTitle').innerHTML=titleHTML(cur.title);$('iTitle').classList.add('ctitle');
   $('iCount').textContent=cur.q_count;$('iTime').textContent=cur.time_limit;$('iErr').textContent='';
-  $('iAgree').checked=false;$('bGo').disabled=true;show('vIntro');
+  $('iAgree').checked=false;$('bGo').disabled=true;show('vIntro');fitTitles();
 }
 $('iAgree').onchange=()=>{$('bGo').disabled=!$('iAgree').checked};
 $('bBack').onclick=()=>show('vHome');
@@ -206,15 +206,16 @@ function render(){
 function tick(){
   const left=Math.max(0,deadline-performance.now());
   $('sec').textContent=Math.ceil(left/1000);$('arc').style.strokeDashoffset=326.7*(1-left/limitMs);$('ring').classList.toggle('warn',left<=10000);
-  if(left<=0&&!busy){busy=true;stop();for(const b of $('opts').children)b.disabled=true;$('qErr').textContent='انتهى وقت السؤال';setTimeout(()=>next(),1200)}
+  if(left<=0&&!busy){busy=true;stop();for(const b of $('opts').children)b.disabled=true;$('qErr').textContent='انتهى وقت السؤال';Sound.wrong();setTimeout(()=>next(),1200)}
 }
 function stop(){if(timer){clearInterval(timer);timer=null}}
 $('opts').addEventListener('click',async e=>{
   const b=e.target.closest('.opt');if(!b||busy)return;
-  busy=true;stop();const c=+b.dataset.o;for(const x of $('opts').children)x.disabled=true;b.classList.add('pick');
+  busy=true;stop();Sound.unlock();const c=+b.dataset.o;for(const x of $('opts').children)x.disabled=true;b.classList.add('pick');
   try{const r=await call('submit_answer',{p_attempt:cur.my.id,p_question:q.id,p_choice:c});
     if(r.error){next();return}
     for(const x of $('opts').children){const v=+x.dataset.o;if(v===r.correct)x.classList.add('right');else if(v===c)x.classList.add('wrong')}
+    r.is_correct?Sound.right():Sound.wrong();
     $('score').textContent=r.score;setTimeout(()=>next(),1300);
   }catch(err){if(err.message!=='auth'){$('qErr').textContent='تعذّر إرسال الإجابة، جارٍ المحاولة…';setTimeout(()=>next(),1500)}}
 });

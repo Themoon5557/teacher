@@ -337,3 +337,8 @@ input::placeholder,textarea::placeholder{color:#9aa79c;opacity:1}
   .welcome .qicon{width:clamp(34px,10vw,44px);height:clamp(34px,10vw,44px)}
   .welcome .org{font-size:clamp(10px,3vw,12px)}
 }
+/* عنوان المسابقة: سطر للاسم وسطر للموضوع، في الوسط */
+.ctitle{text-align:center;display:block}
+.ctitle .t1{display:block;font-size:clamp(19px,5.4vw,24px)}
+.ctitle .t2{display:block;white-space:nowrap;overflow:hidden;font-size:clamp(14px,4.2vw,18px);font-weight:500;color:var(--pri);margin-top:4px;line-height:1.5}
+.comp .meta{justify-content:center}

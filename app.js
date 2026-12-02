@@ -123,3 +123,39 @@ window.aiBackground = function (canvas, opts) {
 
 // تحويل الأرقام الهندية تلقائياً في حقول الجوال
 document.addEventListener('input', e => { if (e.target.matches && e.target.matches('[data-phone]')) e.target.value = toArabicDigitsOff(e.target.value).replace(/[^\d+]/g, ''); });
+
+// ============ عنوان المسابقة على سطرين ============
+// السطر الأول: الاسم قبل النقطتين، والسطر الثاني: الباقي بحجم يناسب سطراً واحداً
+window.titleHTML = function (t) {
+  const i = String(t).indexOf(':');
+  if (i < 0) return `<span class="t1">${esc(t)}</span>`;
+  return `<span class="t1">${esc(t.slice(0, i).trim())}</span><span class="t2">${esc(t.slice(i + 1).trim())}</span>`;
+};
+window.fitTitles = function () {
+  document.querySelectorAll('.ctitle .t2').forEach(el => {
+    el.style.fontSize = '';
+    let fs = parseFloat(getComputedStyle(el).fontSize), n = 0;
+    while (el.scrollWidth > el.clientWidth + 1 && fs > 11 && n++ < 40) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
+  });
+};
+window.addEventListener('resize', () => { clearTimeout(window._ft); window._ft = setTimeout(fitTitles, 150); });
+
+// ============ أصوات خفيفة للإجابة ============
+window.Sound = (() => {
+  let ctx = null;
+  const get = () => { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); } catch (e) { ctx = null; } return ctx; };
+  function tone(freq, start, dur, type, vol) {
+    const c = get(); if (!c) return;
+    const t = c.currentTime + start, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dur + 0.05);
+  }
+  return {
+    unlock() { get(); },
+    // نغمتان صاعدتان ناعمتان
+    right() { tone(659.25, 0, 0.18, 'sine', 0.18); tone(987.77, 0.12, 0.32, 'sine', 0.16); },
+    // نغمتان هابطتان منخفضتان
+    wrong() { tone(220, 0, 0.2, 'triangle', 0.16); tone(164.81, 0.16, 0.32, 'triangle', 0.14); }
+  };
+})();
