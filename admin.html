@@ -16,7 +16,7 @@
 <header class="top"><div class="in">
   <a class="brand" href="admin.html"><img src="emblem.png" alt=""><span><b>لوحة الإدارة</b><small>تحديات المعلم الملهم</small></span></a>
   <span class="sp"></span>
-  <div class="user"><span class="avatar" id="av" style="background:var(--red)"></span><span class="nm"><b id="uName" style="display:block;line-height:1.2"></b><small class="muted">مسؤول</small></span></div>
+  <div class="user"><span class="avatar" id="av" style="background:var(--red)"></span><span class="nm"><b id="uName" style="display:block;line-height:1.2"></b><small class="muted">إدارة المنصة</small></span></div>
   <button class="sm" id="bOut">خروج</button>
 </div></header>
 
@@ -147,7 +147,7 @@ async function call(fn,args){const r=await rpc(fn,{p_token:S.token,...args});if(
 (async()=>{
   S=await requireRole('admin');if(!S)return;
   aiBackground($('bg'),{density:.00012});
-  $('av').textContent=S.user.name.trim()[0];$('uName').textContent=S.user.name;$('hello').textContent='مرحباً، '+S.user.name.split(' ')[0];
+  $('av').textContent=S.user.name.trim()[0];$('uName').textContent=S.user.name;$('hello').textContent='مرحباً، '+S.user.name;
   $('link').textContent=location.href.replace(/admin\.html.*$/,'');
   $('phDate').textContent='تاريخ التقرير: '+new Date().toLocaleString('ar-SA-u-ca-gregory');
   try{await loadDash();show('vDash');renderDash()}catch(e){if(e.message!=='auth')$('vLoad').innerHTML='<div class="card center"><p>تعذّر الاتصال بالخادم.</p><button class="pri" onclick="location.reload()">إعادة المحاولة</button></div>'}
