@@ -593,3 +593,349 @@ grant execute on function admin_allow_retake(uuid,uuid) to anon, authenticated;
 -- answer_overrides: سجل كل تعديل يدوي (المحاولة، السؤال، القيمة القديمة والجديدة، المسؤول، الوقت)
 -- admin_save_question: عند تغيير الإجابة الصحيحة يُعاد تصحيح كل الإجابات وتُحدَّث الدرجات (مع احترام التعديل اليدوي)
 -- admin_set_answer(token, attempt, question, true|false|null)
+
+-- ===================== v9: أنواع المسابقات =====================
+-- mcq اختيار من متعدد | tf صح أم خطأ السريع | scramble رتّب الحروف | memory اختبر ذاكرتك
+-- questions.options: mcq أربعة خيارات، tf [صح،خطأ]، scramble [الكلمة] والتلميح في body، memory [البطاقة المطابقة] والأولى في body
+-- questions_options_check: بين 1 و4 خيارات
+-- v9: أنواع مسابقات جديدة: صح أم خطأ السريع، رتّب الحروف، اختبر ذاكرتك
+alter table competitions add column if not exists kind text not null default 'mcq';
+do $$ begin
+  if not exists (select 1 from pg_constraint where conname = 'competitions_kind_chk') then
+    alter table competitions add constraint competitions_kind_chk check (kind in ('mcq','tf','scramble','memory'));
+  end if;
+end $$;
+alter table attempts add column if not exists board jsonb;
+alter table attempts add column if not exists mem_open int;
+alter table attempts add column if not exists moves int not null default 0;
+alter table answers add column if not exists text_answer text;
+
+-- توحيد الكلمة العربية للمقارنة: بلا تشكيل ولا مسافات ولا تطويل، وتوحيد الألف والياء والتاء المربوطة
+create or replace function _norm_word(p text) returns text language sql immutable as $$
+  select translate(regexp_replace(coalesce(p,''), '[\sـً-ٰٟ]', '', 'g'), 'أإآٱىة', 'اااايه');
+$$;
+
+-- نص وجه البطاقة في لعبة الذاكرة
+create or replace function _mem_face(p_attempt attempts, p_pos int) returns text
+language sql stable security definer set search_path = public as $$
+  select case when (p_attempt.board -> p_pos ->> 1)::int = 0 then q.body else q.options[1] end
+  from questions q where q.id = (p_attempt.board -> p_pos ->> 0)::int;
+$$;
+
+drop function if exists admin_save_competition(uuid, int, text, text, text, int, int, text, timestamptz, timestamptz);
+create or replace function admin_save_competition(p_token uuid, p_id int, p_title text, p_description text, p_stage text,
+  p_time_limit int, p_max int, p_status text, p_starts timestamptz, p_ends timestamptz, p_kind text default 'mcq')
+returns json language plpgsql security definer set search_path = public as $$
+declare u users := _admin(p_token); nid int; k text := coalesce(p_kind,'mcq'); oldk text;
+begin
+  if u.id is null then return json_build_object('error','auth'); end if;
+  if length(trim(coalesce(p_title,''))) = 0 then return json_build_object('error','اكتب عنوان المسابقة'); end if;
+  if k not in ('mcq','tf','scramble','memory') then return json_build_object('error','اختر نوع المسابقة'); end if;
+  if coalesce(p_stage,'') not in ('الكل','المتوسطة','الثانوية') then return json_build_object('error','اختر الفئة المستهدفة'); end if;
+  if k = 'memory' then
+    if p_time_limit is null or p_time_limit not between 20 and 900 then return json_build_object('error','مدة اللعبة بين 20 و900 ثانية'); end if;
+    if p_max is null or p_max not between 2 and 12 then return json_build_object('error','عدد الأزواج في اللوحة بين 2 و12'); end if;
+  else
+    if p_time_limit is null or p_time_limit not between 5 and 600 then return json_build_object('error','مدة السؤال بين 5 و600 ثانية'); end if;
+    if p_max is null or p_max not between 1 and 100 then return json_build_object('error','عدد الأسئلة بين 1 و100'); end if;
+  end if;
+  if p_status not in ('draft','open','closed') then return json_build_object('error','حالة غير صحيحة'); end if;
+  if p_starts is not null and p_ends is not null and p_ends <= p_starts then return json_build_object('error','موعد الانتهاء يجب أن يكون بعد موعد البدء'); end if;
+  if p_id is null then
+    insert into competitions(title, description, stage_target, time_limit, max_questions, status, starts_at, ends_at, kind)
+    values (trim(p_title), coalesce(trim(p_description),''), p_stage, p_time_limit, p_max, p_status, p_starts, p_ends, k) returning id into nid;
+  else
+    select kind into oldk from competitions where id = p_id;
+    if oldk is distinct from k and exists (select 1 from questions where competition_id = p_id) then
+      return json_build_object('error','لا يمكن تغيير نوع المسابقة بعد إضافة أسئلة لها');
+    end if;
+    update competitions set title = trim(p_title), description = coalesce(trim(p_description),''), stage_target = p_stage,
+      time_limit = p_time_limit, max_questions = p_max, status = p_status, starts_at = p_starts, ends_at = p_ends, kind = k
+    where id = p_id returning id into nid;
+  end if;
+  return json_build_object('id', nid);
+end $$;
+
+create or replace function admin_save_question(p_token uuid, p_id int, p_comp int, p_body text, p_options text[], p_correct int, p_active boolean)
+returns json language plpgsql security definer set search_path = public as $$
+declare nid int; old_correct smallint; n int := 0; a uuid; k text; cid int := p_comp; opts text[] := p_options; cor int := p_correct; w text;
+begin
+  if (_admin(p_token)).id is null then return json_build_object('error','auth'); end if;
+  if p_id is not null then select competition_id into cid from questions where id = p_id; end if;
+  select kind into k from competitions where id = cid;
+  if k is null then return json_build_object('error','المسابقة غير موجودة'); end if;
+  if length(trim(coalesce(p_body,''))) = 0 then
+    return json_build_object('error', case k when 'scramble' then 'اكتب التلميح' when 'memory' then 'اكتب نص البطاقة الأولى' when 'tf' then 'اكتب العبارة' else 'اكتب نص السؤال' end);
+  end if;
+  if k = 'mcq' then
+    if coalesce(array_length(opts,1),0) <> 4 or exists (select 1 from unnest(opts) o where length(trim(coalesce(o,''))) = 0) or cor is null or cor not between 0 and 3 then
+      return json_build_object('error','أكمل نص السؤال والخيارات الأربعة وحدّد الإجابة الصحيحة');
+    end if;
+  elsif k = 'tf' then
+    if cor is null or cor not between 0 and 1 then return json_build_object('error','حدّد هل العبارة صحيحة أم خاطئة'); end if;
+    opts := array['صح','خطأ'];
+  elsif k = 'scramble' then
+    w := trim(coalesce(opts[1],''));
+    if length(_norm_word(w)) not between 2 and 14 then return json_build_object('error','الكلمة من حرفين إلى 14 حرفاً'); end if;
+    if w ~ '\s' then return json_build_object('error','اكتب كلمة واحدة بلا مسافات'); end if;
+    opts := array[w]; cor := 0;
+  else -- memory
+    w := trim(coalesce(opts[1],''));
+    if length(w) = 0 then return json_build_object('error','اكتب نص البطاقة المطابقة'); end if;
+    if length(trim(p_body)) > 40 or length(w) > 60 then return json_build_object('error','اختصر نص البطاقتين (40 و60 حرفاً كحد أقصى)'); end if;
+    opts := array[w]; cor := 0;
+  end if;
+  if p_id is null then
+    insert into questions(competition_id, body, options, correct, active, sort)
+    values (cid, trim(p_body), opts, cor, coalesce(p_active,true), (select coalesce(max(sort),0)+1 from questions where competition_id = cid))
+    returning id into nid;
+    return json_build_object('id', nid, 'regraded', 0);
+  end if;
+  select correct into old_correct from questions where id = p_id;
+  update questions set body = trim(p_body), options = opts, correct = cor, active = coalesce(p_active, active)
+  where id = p_id returning id into nid;
+  if old_correct is distinct from cor then
+    update answers set is_correct = coalesce(override, choice is not null and choice = cor) where question_id = p_id;
+    for a in select distinct attempt_id from answers where question_id = p_id loop
+      perform _recalc_attempt(a); n := n + 1;
+    end loop;
+  end if;
+  return json_build_object('id', nid, 'regraded', n);
+end $$;
+
+create or replace function start_attempt(p_token uuid, p_comp int)
+returns json language plpgsql security definer set search_path = public as $$
+declare u users := _user(p_token); c competitions; a attempts; ord int[]; brd jsonb;
+begin
+  if u.id is null then return json_build_object('error','auth'); end if;
+  select * into c from competitions where id = p_comp;
+  if not found or not _visible(c, u) then return json_build_object('error','المسابقة غير متاحة'); end if;
+  select * into a from attempts where competition_id = p_comp and user_id = u.id;
+  if found then return json_build_object('attempt_id', a.id, 'status', a.status); end if;
+  if not _available(c) then return json_build_object('error','المسابقة غير مفتوحة حالياً'); end if;
+  select array_agg(id) into ord from (select id from questions where competition_id = p_comp and active order by random() limit c.max_questions) q;
+  if ord is null or (c.kind = 'memory' and array_length(ord,1) < 2) then return json_build_object('error','لم تُضف أسئلة لهذه المسابقة بعد'); end if;
+  if c.kind = 'memory' then
+    select jsonb_agg(jsonb_build_array(qid, side) order by random()) into brd
+    from unnest(ord) qid cross join (values (0),(1)) s(side);
+  end if;
+  insert into attempts(competition_id, user_id, q_order, board) values (p_comp, u.id, ord, brd) returning * into a;
+  return json_build_object('attempt_id', a.id, 'status', a.status);
+end $$;
+
+create or replace function next_question(p_token uuid, p_attempt uuid)
+returns json language plpgsql security definer set search_path = public as $$
+declare u users := _user(p_token); a attempts; c competitions; lim int; q questions; el int; lt text[]; w text; i int;
+begin
+  if u.id is null then return json_build_object('error','auth'); end if;
+  select * into a from attempts where id = p_attempt and user_id = u.id for update;
+  if not found then return json_build_object('error','محاولة غير موجودة'); end if;
+  select * into c from competitions where id = a.competition_id;
+  lim := c.time_limit;
+
+  -- لعبة الذاكرة: الوقت للعبة كاملة
+  if c.kind = 'memory' then
+    if a.status <> 'done' and a.served_at is not null then
+      el := (extract(epoch from now() - a.served_at) * 1000)::int;
+      if el >= lim * 1000 + 2000 then
+        insert into answers(attempt_id, question_id, choice, is_correct, ms)
+        select a.id, x, null, false, lim * 1000 from unnest(a.q_order) x
+        where not exists (select 1 from answers n where n.attempt_id = a.id and n.question_id = x);
+        update attempts set status = 'done', finished_at = now(), served_at = null, mem_open = null, total_ms = lim * 1000,
+          current_idx = array_length(q_order,1) where id = a.id returning * into a;
+      end if;
+    end if;
+    if a.status = 'done' then
+      return json_build_object('done', true, 'kind', c.kind, 'score', a.score, 'total', array_length(a.q_order,1), 'total_ms', a.total_ms,
+        'moves', a.moves, 'rank', _rank(a.id), 'competition_id', c.id, 'title', c.title);
+    end if;
+    if a.served_at is null then update attempts set served_at = now() where id = a.id returning * into a; end if;
+    return json_build_object('kind', 'memory', 'title', c.title, 'time_limit', lim, 'total', array_length(a.q_order,1),
+      'cells', jsonb_array_length(a.board), 'score', a.score, 'moves', a.moves,
+      'remaining_ms', greatest(0, lim * 1000 - (extract(epoch from now() - a.served_at) * 1000)::int),
+      'matched', (select coalesce(json_agg(json_build_object('p', p - 1, 't', _mem_face(a, (p - 1)::int))), '[]')
+                  from jsonb_array_elements(a.board) with ordinality e(v, p)
+                  where exists (select 1 from answers n where n.attempt_id = a.id and n.question_id = (v ->> 0)::int)),
+      'open', case when a.mem_open is null then null else json_build_object('p', a.mem_open, 't', _mem_face(a, a.mem_open)) end);
+  end if;
+
+  loop
+    if a.status = 'done' or a.current_idx >= array_length(a.q_order,1) then
+      if a.status <> 'done' then
+        update attempts set status = 'done', finished_at = now(), served_at = null where id = a.id returning * into a;
+      end if;
+      return json_build_object('done', true, 'kind', c.kind, 'score', a.score, 'total', array_length(a.q_order,1), 'total_ms', a.total_ms,
+        'rank', _rank(a.id), 'competition_id', c.id, 'title', c.title);
+    end if;
+    exit when a.served_at is null;
+    el := (extract(epoch from now() - a.served_at) * 1000)::int;
+    exit when el < lim * 1000 + 2000;
+    insert into answers(attempt_id, question_id, choice, is_correct, ms)
+    values (a.id, a.q_order[a.current_idx + 1], null, false, lim * 1000) on conflict do nothing;
+    update attempts set current_idx = current_idx + 1, served_at = null, total_ms = total_ms + lim * 1000
+    where id = a.id returning * into a;
+  end loop;
+  if a.served_at is null then update attempts set served_at = now() where id = a.id returning * into a; end if;
+  select * into q from questions where id = a.q_order[a.current_idx + 1];
+  if c.kind = 'scramble' then
+    w := regexp_replace(q.options[1], '[\sـً-ٰٟ]', '', 'g');
+    for i in 1..6 loop
+      select array_agg(ch order by random()) into lt from regexp_split_to_table(w, '') ch;
+      exit when array_to_string(lt, '') <> w;
+    end loop;
+  end if;
+  return json_build_object('kind', c.kind, 'index', a.current_idx, 'total', array_length(a.q_order,1), 'title', c.title, 'time_limit', lim,
+    'id', q.id, 'body', q.body, 'options', case when c.kind = 'scramble' then null else to_json(q.options) end, 'letters', lt, 'score', a.score,
+    'remaining_ms', greatest(0, lim * 1000 - (extract(epoch from now() - a.served_at) * 1000)::int));
+end $$;
+
+create or replace function submit_answer(p_token uuid, p_attempt uuid, p_question int, p_choice int)
+returns json language plpgsql security definer set search_path = public as $$
+declare u users := _user(p_token); a attempts; c competitions; lim int; q questions; el int; ok boolean; ch smallint := p_choice; mx int;
+begin
+  if u.id is null then return json_build_object('error','auth'); end if;
+  select * into a from attempts where id = p_attempt and user_id = u.id for update;
+  if not found then return json_build_object('error','محاولة غير موجودة'); end if;
+  select * into c from competitions where id = a.competition_id;
+  if c.kind not in ('mcq','tf') then return json_build_object('error','stale'); end if;
+  if a.status = 'done' or a.served_at is null or a.q_order[a.current_idx + 1] <> p_question then return json_build_object('error','stale'); end if;
+  lim := c.time_limit; mx := case when c.kind = 'tf' then 1 else 3 end;
+  el := (extract(epoch from now() - a.served_at) * 1000)::int;
+  if el > lim * 1000 + 2000 or ch is null or ch not between 0 and mx then ch := null; end if;
+  select * into q from questions where id = p_question;
+  ok := ch is not null and ch = q.correct;
+  insert into answers(attempt_id, question_id, choice, is_correct, ms) values (a.id, p_question, ch, ok, least(el, lim * 1000)) on conflict do nothing;
+  update attempts set current_idx = current_idx + 1, served_at = null, score = score + case when ok then 1 else 0 end,
+    total_ms = total_ms + least(el, lim * 1000) where id = a.id returning * into a;
+  if a.current_idx >= array_length(a.q_order,1) then
+    update attempts set status = 'done', finished_at = now() where id = a.id;
+  end if;
+  return json_build_object('is_correct', ok, 'correct', q.correct, 'score', a.score, 'finished', a.current_idx >= array_length(a.q_order,1));
+end $$;
+
+-- رتّب الحروف: يُقارَن الجواب على الخادم
+create or replace function submit_word(p_token uuid, p_attempt uuid, p_question int, p_word text)
+returns json language plpgsql security definer set search_path = public as $$
+declare u users := _user(p_token); a attempts; c competitions; lim int; q questions; el int; ok boolean; ch smallint; txt text := left(trim(coalesce(p_word,'')), 40);
+begin
+  if u.id is null then return json_build_object('error','auth'); end if;
+  select * into a from attempts where id = p_attempt and user_id = u.id for update;
+  if not found then return json_build_object('error','محاولة غير موجودة'); end if;
+  select * into c from competitions where id = a.competition_id;
+  if c.kind <> 'scramble' then return json_build_object('error','stale'); end if;
+  if a.status = 'done' or a.served_at is null or a.q_order[a.current_idx + 1] <> p_question then return json_build_object('error','stale'); end if;
+  lim := c.time_limit;
+  el := (extract(epoch from now() - a.served_at) * 1000)::int;
+  select * into q from questions where id = p_question;
+  if el > lim * 1000 + 2000 or txt = '' then ch := null; ok := false; txt := null;
+  else ok := _norm_word(txt) = _norm_word(q.options[1]); ch := case when ok then 0 else 1 end; end if;
+  insert into answers(attempt_id, question_id, choice, is_correct, ms, text_answer) values (a.id, p_question, ch, ok, least(el, lim * 1000), txt) on conflict do nothing;
+  update attempts set current_idx = current_idx + 1, served_at = null, score = score + case when ok then 1 else 0 end,
+    total_ms = total_ms + least(el, lim * 1000) where id = a.id returning * into a;
+  if a.current_idx >= array_length(a.q_order,1) then
+    update attempts set status = 'done', finished_at = now() where id = a.id;
+  end if;
+  return json_build_object('is_correct', ok, 'word', q.options[1], 'score', a.score, 'finished', a.current_idx >= array_length(a.q_order,1));
+end $$;
+
+-- اختبر ذاكرتك: قلب بطاقة (الخادم وحده يعرف مكان البطاقات)
+create or replace function memory_flip(p_token uuid, p_attempt uuid, p_pos int)
+returns json language plpgsql security definer set search_path = public as $$
+declare u users := _user(p_token); a attempts; c competitions; el int; qid int; oq int; other int; face text; ofs text; tot int; fin boolean := false;
+begin
+  if u.id is null then return json_build_object('error','auth'); end if;
+  select * into a from attempts where id = p_attempt and user_id = u.id for update;
+  if not found then return json_build_object('error','محاولة غير موجودة'); end if;
+  select * into c from competitions where id = a.competition_id;
+  if c.kind <> 'memory' or a.status = 'done' or a.served_at is null then return json_build_object('error','stale'); end if;
+  el := (extract(epoch from now() - a.served_at) * 1000)::int;
+  if el >= c.time_limit * 1000 + 2000 then return json_build_object('expired', true); end if;
+  if p_pos is null or p_pos < 0 or p_pos >= jsonb_array_length(a.board) then return json_build_object('error','stale'); end if;
+  qid := (a.board -> p_pos ->> 0)::int;
+  if exists (select 1 from answers where attempt_id = a.id and question_id = qid) then return json_build_object('error','stale'); end if;
+  face := _mem_face(a, p_pos);
+  if a.mem_open is null or a.mem_open = p_pos then
+    update attempts set mem_open = p_pos where id = a.id;
+    return json_build_object('pos', p_pos, 'face', face, 'first', true);
+  end if;
+  other := a.mem_open; oq := (a.board -> other ->> 0)::int; ofs := _mem_face(a, other);
+  tot := array_length(a.q_order,1);
+  if oq = qid then
+    insert into answers(attempt_id, question_id, choice, is_correct, ms) values (a.id, qid, 0, true, least(el, c.time_limit * 1000));
+    update attempts set mem_open = null, moves = moves + 1, score = score + 1 where id = a.id returning * into a;
+    if (select count(*) from answers where attempt_id = a.id) >= tot then
+      update attempts set status = 'done', finished_at = now(), served_at = null, total_ms = least(el, c.time_limit * 1000), current_idx = tot
+      where id = a.id returning * into a;
+      fin := true;
+    end if;
+    return json_build_object('pos', p_pos, 'face', face, 'other', other, 'other_face', ofs, 'match', true, 'score', a.score, 'moves', a.moves, 'finished', fin);
+  end if;
+  update attempts set mem_open = null, moves = moves + 1 where id = a.id returning * into a;
+  return json_build_object('pos', p_pos, 'face', face, 'other', other, 'other_face', ofs, 'match', false, 'score', a.score, 'moves', a.moves, 'finished', false);
+end $$;
+
+create or replace function teacher_home(p_token uuid) returns json
+language plpgsql security definer set search_path = public as $$
+declare u users := _user(p_token);
+begin
+  if u.id is null then return json_build_object('error','auth'); end if;
+  return json_build_object(
+    'user', _user_json(u),
+    'stats', (select json_build_object(
+        'done', count(*) filter (where a.status = 'done'),
+        'avg_pct', round(avg(case when a.status = 'done' then a.score * 100.0 / nullif(array_length(a.q_order,1),0) end)),
+        'correct', coalesce(sum(a.score) filter (where a.status = 'done'), 0),
+        'best_rank', min(_rank(a.id)) filter (where a.status = 'done'))
+      from attempts a where a.user_id = u.id),
+    'competitions', (select coalesce(json_agg(x order by x.sortkey, x.created_at desc), '[]') from (
+      select c.id, c.title, c.description, c.stage_target, c.time_limit, c.status, c.starts_at, c.ends_at, c.created_at, c.kind,
+        _available(c) as available,
+        least(c.max_questions, (select count(*) from questions q where q.competition_id = c.id and q.active)) as q_count,
+        (select count(*) from attempts a where a.competition_id = c.id and a.status = 'done') as participants,
+        (select json_build_object('id', a.id, 'status', a.status, 'score', a.score, 'total', array_length(a.q_order,1),
+                 'total_ms', a.total_ms, 'moves', a.moves, 'finished_at', a.finished_at, 'rank', case when a.status = 'done' then _rank(a.id) end)
+           from attempts a where a.competition_id = c.id and a.user_id = u.id) as my,
+        case when _available(c) then 0 else 1 end as sortkey
+      from competitions c where _visible(c, u)) x));
+end $$;
+
+create or replace function my_review(p_token uuid, p_attempt uuid) returns json
+language plpgsql security definer set search_path = public as $$
+declare u users := _user(p_token); a attempts; c competitions;
+begin
+  if u.id is null then return json_build_object('error','auth'); end if;
+  select * into a from attempts where id = p_attempt and user_id = u.id;
+  if not found or a.status <> 'done' then return json_build_object('error','غير متاح'); end if;
+  select * into c from competitions where id = a.competition_id;
+  if c.status <> 'closed' then return json_build_object('error','تُتاح مراجعة الإجابات بعد إغلاق المسابقة'); end if;
+  return json_build_object('title', c.title, 'kind', c.kind, 'moves', a.moves, 'items', (select coalesce(json_agg(json_build_object(
+      'body', q.body, 'options', q.options, 'correct', q.correct, 'choice', n.choice, 'ok', n.is_correct, 'ms', n.ms, 'text', n.text_answer) order by n.answered_at), '[]')
+    from answers n join questions q on q.id = n.question_id where n.attempt_id = a.id));
+end $$;
+
+create or replace function admin_competition(p_token uuid, p_id int) returns json
+language plpgsql security definer set search_path = public as $$
+declare u users := _admin(p_token);
+begin
+  if u.id is null then return json_build_object('error','auth'); end if;
+  return json_build_object(
+    'competition', (select row_to_json(c) from competitions c where id = p_id),
+    'questions', (select coalesce(json_agg(q order by q.sort, q.id), '[]') from (select id, body, options, correct, sort, active from questions where competition_id = p_id) q),
+    'attempts', (select coalesce(json_agg(x), '[]') from (
+      select a.id, us.name, us.login as phone, us.stage, us.subject, a.status, a.score, array_length(a.q_order,1) total, a.total_ms, a.moves,
+        a.current_idx, a.started_at, a.finished_at,
+        (select count(*) from attempt_resets r where r.competition_id = p_id and r.user_id = a.user_id) as resets,
+        (select coalesce(json_agg(json_build_object('q', n.question_id, 'c', n.choice, 'ok', n.is_correct, 'ms', n.ms, 'ov', n.override, 't', n.text_answer) order by n.answered_at), '[]')
+          from answers n where n.attempt_id = a.id) answers
+      from attempts a join users us on us.id = a.user_id where a.competition_id = p_id
+      order by (a.status = 'done') desc, a.score desc, a.finished_at asc nulls last) x));
+end $$;
+
+revoke all on function _norm_word(text), _mem_face(attempts, int) from public, anon, authenticated;
+grant execute on function admin_save_competition(uuid, int, text, text, text, int, int, text, timestamptz, timestamptz, text),
+  submit_word(uuid, uuid, int, text), memory_flip(uuid, uuid, int) to anon, authenticated;
+
+-- إضافة نوع المسابقة إلى لوحة المعلومات
+do $$ begin
+  execute replace(pg_get_functiondef('public.admin_overview'::regproc), 'select c.id, c.title, c.status,', 'select c.id, c.title, c.kind, c.status,');
+end $$;

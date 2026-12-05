@@ -15,7 +15,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261202231923">
+<link rel="stylesheet" href="style.css?v=20261205235040">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -58,17 +58,11 @@
     <div class="card narrow">
       <span class="pill" id="iStage"></span>
       <h2 class="intro-t" id="iTitle"></h2>
-      <div class="facts"><span><b id="iCount"></b> سؤالاً</span><span><b id="iTime"></b> ثانية لكل سؤال</span><span><b>1</b> محاولة</span></div>
+      <div class="kind-hero" id="iKind"></div>
+      <div class="facts" id="iFacts"></div>
       <div class="guide">
         <h3>قبل أن تبدأ، اقرأ هذه الإرشادات</h3>
-        <ol>
-          <li><b>اختر الوقت والمكان المناسبين:</b> مكان هادئ واتصال إنترنت مستقر.</li>
-          <li><b>لكل سؤال دقيقة واحدة</b> تبدأ لحظة ظهوره.</li>
-          <li><b>العدّاد لا يتوقف ولا يُعاد:</b> تحديث الصفحة أو الخروج منها لا يعيد الوقت.</li>
-          <li><b>إجابتك نهائية بمجرد الضغط عليها،</b> ولا رجوع لسؤال سابق.</li>
-          <li><b>لديك محاولة واحدة فقط،</b> ولا تُعاد إلا بقرار من إدارة المسابقات.</li>
-          <li><b>الترتيب</b> بعدد الإجابات الصحيحة، وعند التساوي يتقدّم الأسبق في إنهاء جميع الأسئلة.</li>
-        </ol>
+        <ol id="iGuide"></ol>
       </div>
       <label class="switch agree"><input type="checkbox" id="iAgree"> قرأت الإرشادات وأنا مستعد للبدء</label>
       <div class="row btns"><button class="pri" id="bGo" disabled>ابدأ الآن</button><button id="bBack">رجوع</button></div>
@@ -84,6 +78,14 @@
         <div class="prog"><i id="prog"></i></div>
         <h2 class="qt" id="qt"></h2>
         <div class="opts" id="opts"></div>
+        <div class="scr hide" id="scr">
+          <div class="wordprev" id="wPrev" aria-live="polite"></div>
+          <div class="slots" id="slots"></div>
+          <div class="tiles" id="tiles"></div>
+          <div class="row btns"><button class="pri" id="bWord" disabled>تأكيد الكلمة</button><button id="bClr">مسح الكل</button></div>
+          <p class="reveal" id="reveal"></p>
+        </div>
+        <div class="mem hide" id="mem"></div>
         <p class="err" id="qErr" role="alert"></p>
       </div>
       <aside class="side">
@@ -114,7 +116,7 @@
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261202231923"></script>
+<script src="app.js?v=20261205235040"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -155,13 +157,16 @@ function card(c){
   if(done){
     const p=prevRank(c.id,m.rank);let ch='';
     if(p!=null&&p!==m.rank)ch=m.rank<p?'<span class="chg up">▲ تقدّمت '+(p-m.rank)+'</span>':'<span class="chg down">▼ تراجعت '+(m.rank-p)+'</span>';
-    body=`<div class="myrank"><div class="rk-badge ${rankClass(m.rank)}"><small>${rankLabel(m.rank)}</small><b>${m.rank}</b></div><div><div class="rk-of">من <b>${c.participants}</b> ${c.participants===1?'مشارك':'مشاركين'}</div><div class="muted small">درجتك <span class="l">${m.score} / ${m.total}</span></div>${achievements(m)}${ch}</div></div>`;
+    body=`<div class="myrank"><div class="rk-badge ${rankClass(m.rank)}"><small>${rankLabel(m.rank)}</small><b>${m.rank}</b></div><div><div class="rk-of">من <b>${c.participants}</b> ${c.participants===1?'مشارك':'مشاركين'}</div><div class="muted small">درجتك <span class="l">${m.score} / ${m.total}</span>${c.kind==='memory'?' • '+m.moves+' محاولة':''}</div>${achievements(m)}${ch}</div></div>`;
     foot=`<button class="sm" data-lb="${c.id}">لوحة الشرف</button>`+(c.status==='closed'?`<button class="sm" data-rv="${m.id}">مراجعة إجاباتي</button>`:'');
   }else if(m)foot=`<button class="pri full" data-go="${c.id}">أكمل المسابقة</button>`;
   else if(c.available)foot=`<button class="pri full" data-go="${c.id}" ${c.q_count?'':'disabled'}>ابدأ المسابقة</button>`;
   else foot=c.participants?`<button class="sm" data-lb="${c.id}">لوحة الشرف</button>`:'';
-  return `<article class="comp ${c.available&&!done?'live':''}"><div class="meta">${st}<span class="muted small">${c.q_count} سؤال • دقيقة لكل سؤال</span></div><h3 class="ctitle">${titleHTML(c.title)}</h3>${!done&&c.description?`<p>${esc(c.description)}</p>`:''}${body}${foot?`<div class="foot">${foot}</div>`:''}</article>`;
+  return `<article class="comp ${c.available&&!done?'live':''}"><div class="meta">${st}${kindPill(c)}</div><p class="cinfo muted small">${compInfo(c)}</p><h3 class="ctitle">${titleHTML(c.title)}</h3>${!done&&c.description?`<p>${esc(c.description)}</p>`:''}${body}${foot?`<div class="foot">${foot}</div>`:''}</article>`;
 }
+function secLabel(t){return t%60?t+' ثانية':t===60?'دقيقة':t===120?'دقيقتان':t/60+' دقائق'}
+function kindPill(c){const k=kindOf(c);return `<span class="kpill k-${c.kind||'mcq'}">${ICONS[k.i]}${k.n}</span>`}
+function compInfo(c){const k=kindOf(c);return c.kind==='memory'?`${c.q_count} أزواج • ${secLabel(c.time_limit)} للعبة كاملة`:`${c.q_count} ${k.unit} • ${secLabel(c.time_limit)} لكل ${k.unit}`}
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-go],[data-lb],[data-rv]');if(!b)return;
   if(b.dataset.go){cur=H.competitions.find(c=>c.id==b.dataset.go);if(cur.my)enterQuiz();else intro()}
@@ -176,6 +181,9 @@ $('mClose').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.targ
 function lbTable(rows){return rows.length?'<table class="lb"><tbody>'+rows.map(x=>`<tr class="${x.rank==1?'r1':''} ${x.me?'me':''}"><td class="rk">${medal(x.rank)}</td><td>${esc(x.name)}${x.me?' <span class="pill gold">أنت</span>':''}<div class="muted small">${esc(x.subject)}</div></td><td class="n"><span class="l">${x.score} / ${x.total}</span><div class="muted small">${fmtTime(x.total_ms)}</div></td></tr>`).join('')+'</tbody></table>':'<p class="muted">لا توجد نتائج بعد.</p>'}
 async function leaderboard(id){modal('لوحة الشرف','<div class="spin"></div>');try{const r=await call('comp_leaderboard',{p_comp:id});$('mTitle').textContent='لوحة الشرف';$('mBody').innerHTML=`<p class="muted small" style="margin:0 0 8px">${esc(r.title)} • أفضل 10</p>`+lbTable(r.rows)}catch(x){$('mBody').textContent='تعذّر التحميل'}}
 async function review(id){modal('مراجعة إجاباتي','<div class="spin"></div>');try{const r=await call('my_review',{p_attempt:id});if(r.error)return $('mBody').textContent=r.error;
+  const st=it=>it.ok?'<span class="pill ok">صحيحة</span>':it.choice==null?'<span class="pill red">'+(r.kind==='memory'?'لم تُكتشف':'انتهى الوقت')+'</span>':'<span class="pill red">خاطئة</span>';
+  if(r.kind==='memory'){$('mBody').innerHTML=`<p class="muted small" style="margin-top:0">عدد المحاولات: ${r.moves}</p>`+r.items.map(it=>`<div class="qitem"><b>${esc(it.body)}</b> ↔ <b>${esc(it.options[0])}</b> ${st(it)}</div>`).join('');return}
+  if(r.kind==='scramble'){$('mBody').innerHTML=r.items.map((it,i)=>`<div class="qitem"><b>${i+1}. ${esc(it.body)}</b> ${st(it)}<div class="small" style="margin-top:6px">الكلمة: <b style="color:var(--ok)">${esc(it.options[0])}</b>${it.text&&!it.ok?' • كتبت: <span style="color:var(--red)">'+esc(it.text)+'</span>':''}</div></div>`).join('');return}
   $('mBody').innerHTML=r.items.map((it,i)=>`<div class="qitem"><b>${i+1}. ${esc(it.body)}</b> ${it.ok?'<span class="pill ok">صحيحة</span>':it.choice==null?'<span class="pill red">انتهى الوقت</span>':'<span class="pill red">خاطئة</span>'}<ol>${it.options.map((o,k)=>`<li class="${k===it.correct?'c':''}" style="${k===it.choice&&!it.ok?'color:var(--red);text-decoration:line-through':''}">${esc(o)}${k===it.correct?' ✔':''}</li>`).join('')}</ol></div>`).join('')}catch(x){$('mBody').textContent='تعذّر التحميل'}}
 
 
@@ -218,7 +226,17 @@ $('bAcc').onclick=()=>{const u=H.user;
 /* ===== المسابقة ===== */
 function intro(){
   $('iStage').textContent=cur.stage_target==='الكل'?'جميع المراحل':'المرحلة '+cur.stage_target;$('iTitle').innerHTML=titleHTML(cur.title);$('iTitle').classList.add('ctitle');
-  $('iCount').textContent=cur.q_count;$('iTime').textContent=cur.time_limit;$('iErr').textContent='';
+  const k=kindOf(cur),kk=cur.kind||'mcq',t=secLabel(cur.time_limit);
+  $('iKind').innerHTML=`<span class="kh-ic">${ICONS[k.i]}</span><div><b>${k.n}</b><small>${k.d}</small></div>`;
+  $('iFacts').innerHTML=kk==='memory'?`<span><b>${cur.q_count}</b> أزواج</span><span><b>${t}</b> للعبة كاملة</span><span><b>1</b> محاولة</span>`:`<span><b>${cur.q_count}</b> ${k.unit}</span><span><b>${t}</b> لكل ${k.unit}</span><span><b>1</b> محاولة</span>`;
+  const G0='<li><b>اختر الوقت والمكان المناسبين:</b> مكان هادئ واتصال إنترنت مستقر.</li>',G9='<li><b>لديك محاولة واحدة فقط،</b> ولا تُعاد إلا بقرار من إدارة المسابقات.</li>';
+  const GK={
+    mcq:[`<li><b>لكل سؤال ${t}</b> تبدأ لحظة ظهوره.</li>`,'<li><b>العدّاد لا يتوقف ولا يُعاد:</b> تحديث الصفحة أو الخروج منها لا يعيد الوقت.</li>','<li><b>إجابتك نهائية بمجرد الضغط عليها،</b> ولا رجوع لسؤال سابق.</li>'],
+    tf:[`<li><b>تظهر عبارة واحدة كل مرة،</b> ولك ${t} لتحكم عليها.</li>`,'<li><b>اضغط «صح» أو «خطأ»،</b> وإجابتك نهائية بمجرد الضغط.</li>','<li><b>السرعة مهمة:</b> العدّاد لا يتوقف ولا يُعاد عند تحديث الصفحة.</li>'],
+    scramble:['<li><b>تظهر حروف كلمة مبعثرة</b> ومعها تلميح يساعدك.</li>','<li><b>اضغط الحروف بالترتيب الصحيح</b> لتكوين الكلمة، واضغط أي حرف في الكلمة لإعادته.</li>',`<li><b>لكل كلمة ${t}،</b> ثم اضغط «تأكيد الكلمة». الإجابة نهائية بعد التأكيد.</li>`],
+    memory:['<li><b>أمامك بطاقات مقلوبة،</b> لكل بطاقة بطاقة تطابقها (مصطلح ومعناه).</li>','<li><b>اقلب بطاقتين في كل محاولة:</b> إن تطابقتا بقيتا مكشوفتين، وإلا انقلبتا من جديد فتذكّر مكانهما.</li>',`<li><b>لديك ${t} للعبة كاملة،</b> والعدّاد لا يتوقف ولا يُعاد عند تحديث الصفحة.</li>`]};
+  const GR=kk==='memory'?'<li><b>الترتيب</b> بعدد الأزواج المكتشفة، وعند التساوي يتقدّم الأسبق في إنهاء اللعبة.</li>':'<li><b>الترتيب</b> بعدد الإجابات الصحيحة، وعند التساوي يتقدّم الأسبق في إنهاء جميع الأسئلة.</li>';
+  $('iGuide').innerHTML=G0+GK[kk].join('')+G9+GR;$('iErr').textContent='';
   $('iAgree').checked=false;$('bGo').disabled=true;show('vIntro');fitTitles();
 }
 $('iAgree').onchange=()=>{$('bGo').disabled=!$('iAgree').checked};
@@ -239,17 +257,77 @@ async function next(tries=0){
   }catch(e){if(e.message==='auth')return;if(tries<4){$('qErr').textContent='جارٍ إعادة الاتصال…';setTimeout(()=>next(tries+1),1500*(tries+1))}else $('qErr').textContent='انقطع الاتصال. حدّث الصفحة للمتابعة، العدّاد مستمر.'}
 }
 function render(){
-  busy=false;
-  $('qn').textContent='السؤال '+(q.index+1)+' من '+q.total;
-  $('prog').style.width=(q.index/q.total*100)+'%';
-  $('qt').textContent=q.body;$('score').textContent=q.score;
-  $('opts').innerHTML=shuffle([0,1,2,3]).map((o,i)=>`<button class="opt" data-o="${o}"><span class="k">${LET[i]}</span><span>${esc(q.options[o])}</span></button>`).join('');
+  busy=false;const kk=q.kind||'mcq';
+  $('opts').classList.toggle('hide',kk==='scramble'||kk==='memory');$('opts').classList.toggle('tf',kk==='tf');
+  $('scr').classList.toggle('hide',kk!=='scramble');$('mem').classList.toggle('hide',kk!=='memory');
+  $('vQuiz').dataset.kind=kk;$('score').textContent=q.score;
+  if(kk==='memory')renderMem();
+  else{
+    const u=kindOf(q).unit==='سؤال'?'السؤال':kindOf(q).unit==='عبارة'?'العبارة':'الكلمة';
+    $('qn').textContent=u+' '+(q.index+1)+' من '+q.total;
+    $('prog').style.width=(q.index/q.total*100)+'%';
+    $('qt').textContent=kk==='scramble'?'التلميح: '+q.body:q.body;
+    if(kk==='scramble')renderScr();
+    else if(kk==='tf')$('opts').innerHTML='<button class="opt tfb t" data-o="0"><span class="k">✔</span><span>صح</span></button><button class="opt tfb f" data-o="1"><span class="k">✘</span><span>خطأ</span></button>';
+    else $('opts').innerHTML=shuffle([0,1,2,3]).map((o,i)=>`<button class="opt" data-o="${o}"><span class="k">${LET[i]}</span><span>${esc(q.options[o])}</span></button>`).join('');
+  }
   deadline=performance.now()+q.remaining_ms;tick();timer=setInterval(tick,200);
 }
+/* --- رتّب الحروف --- */
+let picked=[];
+function renderScr(){picked=[];$('reveal').textContent='';$('reveal').className='reveal';drawScr()}
+function drawScr(){
+  const L=q.letters||[];
+  $('slots').innerHTML=L.map((_,i)=>picked[i]!=null?`<button class="slot full" data-s="${i}">${esc(L[picked[i]])}</button>`:'<span class="slot"></span>').join('');
+  $('tiles').innerHTML=L.map((ch,i)=>`<button class="tile" data-t="${i}" ${picked.includes(i)?'disabled':''}>${esc(ch)}</button>`).join('');
+  $('wPrev').textContent=picked.map(i=>L[i]).join('')||'\u00a0';
+  $('bWord').disabled=busy||picked.length!==L.length;$('bClr').disabled=busy||!picked.length;
+}
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b||busy)return;Sound.unlock();const i=+b.dataset.t;if(!picked.includes(i)){picked.push(i);drawScr()}});
+$('slots').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b||busy)return;picked.splice(+b.dataset.s,1);drawScr()});
+$('bClr').onclick=()=>{if(busy)return;picked=[];drawScr()};
+$('bWord').onclick=async()=>{
+  if(busy||picked.length!==(q.letters||[]).length)return;busy=true;stop();drawScr();
+  const w=picked.map(i=>q.letters[i]).join('');
+  try{const r=await call('submit_word',{p_attempt:cur.my.id,p_question:q.id,p_word:w});
+    if(r.error){next();return}
+    $('slots').classList.add(r.is_correct?'right':'wrong');
+    $('reveal').className='reveal '+(r.is_correct?'ok':'bad');$('reveal').textContent=r.is_correct?'أحسنت! إجابة صحيحة':'الكلمة الصحيحة: '+r.word;
+    r.is_correct?Sound.right():Sound.wrong();$('score').textContent=r.score;
+    setTimeout(()=>{$('slots').classList.remove('right','wrong');next()},r.is_correct?1300:2200);
+  }catch(err){if(err.message!=='auth'){$('qErr').textContent='تعذّر إرسال الإجابة، جارٍ المحاولة…';setTimeout(()=>next(),1500)}}
+};
+/* --- اختبر ذاكرتك --- */
+let memLock=false;
+function memHead(){$('qn').textContent='الأزواج المكتشفة '+q.score+' من '+q.total;$('prog').style.width=(q.score/q.total*100)+'%';$('qt').innerHTML='اقلب بطاقتين وطابق كل مصطلح بمعناه <span class="moves">المحاولات: <b>'+q.moves+'</b></span>'}
+function renderMem(){
+  memLock=false;memHead();
+  const n=q.cells,cols=n<=8?4:n<=12?4:n<=16?4:n<=20?5:6;
+  $('mem').style.setProperty('--cols',cols);
+  $('mem').innerHTML=Array.from({length:n},(_,i)=>`<button class="mc" data-p="${i}" aria-label="بطاقة ${i+1}"><span class="mc-in"><span class="mc-b"><img src="emblem.png" alt=""></span><span class="mc-f"></span></span></button>`).join('');
+  const cell=p=>$('mem').children[p];
+  (q.matched||[]).forEach(m=>{const c=cell(m.p);c.classList.add('up','ok');c.querySelector('.mc-f').textContent=m.t});
+  if(q.open){const c=cell(q.open.p);c.classList.add('up');c.querySelector('.mc-f').textContent=q.open.t}
+}
+$('mem').addEventListener('click',async e=>{
+  const c=e.target.closest('.mc');if(!c||busy||memLock||c.classList.contains('up'))return;
+  memLock=true;Sound.unlock();c.classList.add('up','wait');
+  try{const r=await call('memory_flip',{p_attempt:cur.my.id,p_pos:+c.dataset.p});c.classList.remove('wait');
+    if(r.expired||r.error){next();return}
+    c.querySelector('.mc-f').textContent=r.face;
+    if(r.first){memLock=false;return}
+    const o=$('mem').children[r.other];o.querySelector('.mc-f').textContent=r.other_face;o.classList.add('up');
+    q.moves=r.moves;q.score=r.score;$('score').textContent=r.score;
+    if(r.match){c.classList.add('ok');o.classList.add('ok');Sound.right();memHead();memLock=false;if(r.finished){busy=true;stop();setTimeout(()=>next(),1100)}}
+    else{c.classList.add('no');o.classList.add('no');memHead();setTimeout(()=>{c.classList.remove('up','no');o.classList.remove('up','no');memLock=false},950)}
+  }catch(err){c.classList.remove('wait','up');memLock=false;if(err.message!=='auth')$('qErr').textContent='تعذّر الاتصال، حاول مرة أخرى'}
+});
 function tick(){
   const left=Math.max(0,deadline-performance.now());
   $('sec').textContent=Math.ceil(left/1000);$('arc').style.strokeDashoffset=326.7*(1-left/limitMs);$('ring').classList.toggle('warn',left<=10000);
-  if(left<=0&&!busy){busy=true;stop();for(const b of $('opts').children)b.disabled=true;$('qErr').textContent='انتهى وقت السؤال';Sound.wrong();setTimeout(()=>next(),1200)}
+  if(left<=0&&!busy){busy=true;stop();for(const b of $('opts').children)b.disabled=true;
+    const kk=q.kind||'mcq';if(kk==='scramble'){drawScr();$('reveal').className='reveal bad';$('reveal').textContent='انتهى الوقت'}
+    $('qErr').textContent=kk==='memory'?'انتهى وقت اللعبة':'انتهى الوقت';Sound.wrong();setTimeout(()=>next(),kk==='memory'?2500:1200)}
 }
 function stop(){if(timer){clearInterval(timer);timer=null}}
 $('opts').addEventListener('click',async e=>{
@@ -268,7 +346,7 @@ async function finish(r){
   await loadHome().catch(()=>{});
   const c=H&&H.competitions.find(x=>x.id===r.competition_id),n=c?c.participants:null;
   $('dRank').textContent=r.rank||'—';$('dRank').className='medal '+rankClass(r.rank);$('dBadges').innerHTML=achievements(r);$('dRankTxt').textContent='ترتيبك الحالي'+(n?' من '+n+' '+(n===1?'مشارك':'مشاركين'):'');
-  $('dScore').textContent=r.score+' / '+r.total;$('dTime').textContent='الوقت الكلي '+fmtTime(r.total_ms);
+  $('dScore').textContent=r.score+' / '+r.total;$('dTime').textContent=r.kind==='memory'?'اكتشفت '+r.score+' من '+r.total+' أزواج • '+r.moves+' محاولة • '+fmtTime(r.total_ms):'الوقت الكلي '+fmtTime(r.total_ms);
   $('dMsg').textContent=p>=.9?'أداء متميز، أحسنت!':p>=.75?'أداء رائع':p>=.5?'أداء جيد، واصل التقدّم':'شكراً لمشاركتك';
   const qq=QUOTES[Math.floor(Math.random()*QUOTES.length)];$('dIcon').innerHTML=ICONS[qq.i];$('dQuote').textContent=qq.t;
 }

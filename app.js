@@ -69,8 +69,19 @@ window.ICONS = {
   torch: `<svg viewBox="0 0 64 64"><path d="M32 4c8 9 10 15 6 22-2 3-6 4-6 4s-4-1-6-4c-4-7-2-13 6-22z" fill="${R}"/><path d="M32 14c4 5 5 9 2 13-1 1.5-2 2-2 2s-1-.5-2-2c-3-4-2-8 2-13z" fill="${Y}"/><path d="M22 32h20l-4 8H26z" fill="${YD}"/><path d="M27 40h10l-3 20h-4z" fill="${G}"/></svg>`,
   mountain: `<svg viewBox="0 0 64 64"><path d="M2 56l20-30 9 13 8-11 23 28z" fill="${G}"/><path d="M22 26l6 9-4 3-3-4-4 4-3-2z" fill="${W}"/><path d="M39 17v13" stroke="${YD}" stroke-width="3" stroke-linecap="round"/><path d="M39 17h14l-4 4 4 4H39z" fill="${R}"/><path d="M2 56h60" stroke="${GL}" stroke-width="3" stroke-linecap="round"/></svg>`,
   gem: `<svg viewBox="0 0 64 64"><path d="M16 10h32l12 16-28 32L4 26z" fill="${GL}"/><path d="M4 26h56L32 58z" fill="${G}"/><path d="M16 10l8 16 8-16 8 16 8-16M24 26l8 32 8-32" fill="none" stroke="${W}" stroke-width="2" opacity=".7"/><path d="M52 4l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="${Y}"/></svg>`,
-  trophy: `<svg viewBox="0 0 64 64"><path d="M18 8h28v14a14 14 0 0 1-28 0z" fill="${Y}"/><path d="M18 12H8c0 10 5 15 12 16M46 12h10c0 10-5 15-12 16" fill="none" stroke="${YD}" stroke-width="3.5"/><rect x="28" y="36" width="8" height="10" fill="${YD}"/><rect x="18" y="46" width="28" height="9" rx="3" fill="${G}"/><path d="M32 13l2.5 5 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.5-.8z" fill="${W}"/></svg>`
+  trophy: `<svg viewBox="0 0 64 64"><path d="M18 8h28v14a14 14 0 0 1-28 0z" fill="${Y}"/><path d="M18 12H8c0 10 5 15 12 16M46 12h10c0 10-5 15-12 16" fill="none" stroke="${YD}" stroke-width="3.5"/><rect x="28" y="36" width="8" height="10" fill="${YD}"/><rect x="18" y="46" width="28" height="9" rx="3" fill="${G}"/><path d="M32 13l2.5 5 5.5.8-4 3.9 1 5.5-5-2.7-5 2.7 1-5.5-4-3.9 5.5-.8z" fill="${W}"/></svg>`,
+  brain: `<svg viewBox="0 0 64 64"><path d="M30 10c-5-4-13-2-14 4-6 1-9 7-6 12-4 4-3 11 2 13-1 6 4 11 10 10 2 4 6 5 8 3z" fill="${GL}"/><path d="M34 10c5-4 13-2 14 4 6 1 9 7 6 12 4 4 3 11-2 13 1 6-4 11-10 10-2 4-6 5-8 3z" fill="${G}"/><path d="M32 9v44M20 22c3 0 5 2 5 5M17 36c4-1 7 1 8 4M44 22c-3 0-5 2-5 5M47 36c-4-1-7 1-8 4" fill="none" stroke="${W}" stroke-width="2.5" stroke-linecap="round" opacity=".85"/><circle cx="52" cy="6" r="4" fill="${Y}"/></svg>`,
+  bolt: `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="${W}"/><path d="M36 6L14 36h15l-4 22 23-31H33z" fill="${Y}" stroke="${YD}" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 50l6-4M56 14l-6 4" stroke="${R}" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+  puzzle: `<svg viewBox="0 0 64 64"><rect x="4" y="22" width="18" height="20" rx="4" fill="${G}"/><rect x="23" y="16" width="18" height="20" rx="4" fill="${Y}" transform="rotate(-8 32 26)"/><rect x="42" y="24" width="18" height="20" rx="4" fill="${R}"/><path d="M8 52h48" stroke="${GL}" stroke-width="4" stroke-linecap="round"/><g fill="${W}"><circle cx="13" cy="32" r="3"/><circle cx="32" cy="26" r="3"/><circle cx="51" cy="34" r="3"/></g></svg>`
 };
+// أنواع المسابقات
+window.KINDS = {
+  mcq: { n: 'اختيار من متعدد', i: 'target', d: 'سؤال بأربعة خيارات وإجابة واحدة صحيحة', unit: 'سؤال' },
+  tf: { n: 'صح أم خطأ السريع', i: 'bolt', d: 'عبارات سريعة يحكم عليها المعلم بصح أو خطأ في ثوانٍ', unit: 'عبارة' },
+  scramble: { n: 'رتّب الحروف', i: 'puzzle', d: 'حروف مبعثرة يرتّبها المعلم ليكوّن الكلمة بمساعدة تلميح', unit: 'كلمة' },
+  memory: { n: 'اختبر ذاكرتك', i: 'brain', d: 'بطاقات مقلوبة يطابق فيها المعلم كل مصطلح بمعناه قبل انتهاء الوقت', unit: 'زوج' }
+};
+window.kindOf = c => KINDS[(c && c.kind) || 'mcq'] || KINDS.mcq;
 window.QUOTES = [
   { t: 'المعلم المُلهِم يصنع أجيالاً تصنع المستقبل', i: 'sprout' },
   { t: 'كل سؤال فرصة لنتعلم شيئاً جديداً', i: 'bulb' },
