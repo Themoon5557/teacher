@@ -16,7 +16,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261205235040">
+<link rel="stylesheet" href="style.css?v=20261206074611">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body class="wide">
@@ -134,7 +134,7 @@
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261205235040"></script>
+<script src="app.js?v=20261206074611"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -200,18 +200,26 @@ function renderDash(){
   $('tTop').innerHTML=O.top.length?'<ol class="toplist">'+O.top.map((x,k)=>`<li class="${k<3?['t1','t2','t3'][k]:''}"><span class="tr-ic">${k<3?trophy(['gold','silver','bronze'][k]):'<span class="tn">'+(k+1)+'</span>'}</span><span class="tw"><b>${esc(x.name)}</b><small>${esc(x.subject||'')}${x.stage?' • '+esc(x.stage):''}</small></span><span class="ts"><b>${x.correct}</b><small>إجابة صحيحة</small></span><span class="tp">${x.avg_pct}%</span></li>`).join('')+'</ol>':'<div class="empty"><img src="emblem.png" alt="">تظهر الأسماء هنا بعد أول مشاركة مكتملة.</div>';
   $('tRecent').innerHTML=O.recent.length?'<table><thead><tr><th>المعلم</th><th>المسابقة</th><th>الدرجة</th><th>الوقت</th></tr></thead><tbody>'+O.recent.map(x=>`<tr><td>${esc(x.name)}</td><td class="small">${esc(x.title)}</td><td class="n"><span class="l">${x.score} / ${x.total}</span></td><td class="n small">${esc(fmtDateTime(x.finished_at))}</td></tr>`).join('')+'</tbody></table>':'<p class="muted">لا توجد مشاركات بعد.</p>';
 }
+function togBtn(c){return c.status==='open'?`<button class="sm danger" data-tog="${c.id}" data-to="closed">إنهاء التحدي</button>`:`<button class="sm ok" data-tog="${c.id}" data-to="open">فتح للمشاركة</button>`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-tog]');if(!b)return;
+  if(b.dataset.to==='closed'&&!confirm2(b))return;b.disabled=true;
+  try{const r=await call('admin_set_status',{p_id:+b.dataset.tog,p_status:b.dataset.to});
+    if(r.error){toast(r.error,true);b.disabled=false;return}
+    toast(r.status==='open'?(r.available?'فُتحت المسابقة، ويستطيع المعلمون المشاركة الآن':'فُتحت المسابقة، وتبدأ في موعدها المحدد'):'أُنهي التحدي، ويرى المعلمون رسالة انتهائه');
+    await loadDash();if(!$('vComps').classList.contains('hide'))renderComps();if(!$('vComp').classList.contains('hide')&&compId==+b.dataset.tog){await loadComp();renderCTab()}
+  }catch(x){b.disabled=false}});
 function kpill(c){const k=kindOf(c);return `<span class="kpill k-${c.kind||'mcq'}">${ICONS[k.i]}${k.n}</span>`}
 function badge(c){const s=c.status==='open'&&!c.available?['مجدولة','gold']:STATUS[c.status];return `<span class="pill ${s[1]}">${s[0]}</span>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(b)openComp(+b.dataset.open)});
 
 /* ====== المسابقات ====== */
 function renderComps(){
-  $('compList').innerHTML=O.competitions.map(c=>`<article class="comp ${c.available?'live':''}"><div class="meta">${badge(c)}${kpill(c)}<span class="pill">${esc(c.stage_target==='الكل'?'جميع المراحل':c.stage_target)}</span></div><h3>${esc(c.title)}</h3><div class="meta small muted"><span>${c.q_count} ${kindOf(c).unit}</span>•<span>${c.participants} مشارك</span>•<span>متوسط ${c.avg_pct!=null?c.avg_pct+'%':'—'}</span></div><div class="foot"><button class="pri sm" data-open="${c.id}">إدارة</button><span class="muted small">${esc(fmtDate(c.created_at))}</span></div></article>`).join('')||'<div class="card empty" style="grid-column:1/-1"><img src="emblem.png" alt="">لا توجد مسابقات. أنشئ أول مسابقة.</div>';
+  $('compList').innerHTML=O.competitions.map(c=>`<article class="comp ${c.available?'live':''}"><div class="meta">${badge(c)}${kpill(c)}<span class="pill">${esc(c.stage_target==='الكل'?'جميع المراحل':c.stage_target)}</span></div><h3>${esc(c.title)}</h3><div class="meta small muted"><span>${c.q_count} ${kindOf(c).unit}</span>•<span>${c.participants} مشارك</span>•<span>متوسط ${c.avg_pct!=null?c.avg_pct+'%':'—'}</span></div><div class="foot"><button class="pri sm" data-open="${c.id}">إدارة</button>${togBtn(c)}<span class="muted small">${esc(fmtDate(c.created_at))}</span></div></article>`).join('')||'<div class="card empty" style="grid-column:1/-1"><img src="emblem.png" alt="">لا توجد مسابقات. أنشئ أول مسابقة.</div>';
 }
 $('bNew').onclick=()=>{compId=null;C={competition:{kind:'mcq',title:'',description:'',stage_target:'الكل',time_limit:60,max_questions:20,status:'draft',starts_at:null,ends_at:null},questions:[],attempts:[]};show('vComp');$('cTitle').textContent='مسابقة جديدة';$('cBadge').innerHTML='';$('cTabs').classList.add('hide');ctab='set';renderCTab()};
 $('bBackC').onclick=()=>go('comps');
 async function openComp(id){compId=id;show('vComp');$('cTabs').classList.remove('hide');$('cTitle').textContent='…';await loadComp();ctab=C.attempts.length?'res':(C.questions.length?'res':'qs');renderCTab()}
-async function loadComp(){C=await call('admin_competition',{p_id:compId});$('cTitle').textContent=C.competition.title;$('cBadge').innerHTML=kpill(C.competition)+' '+badge({...C.competition,available:C.competition.status==='open'&&(!C.competition.starts_at||new Date(C.competition.starts_at)<=new Date())&&(!C.competition.ends_at||new Date(C.competition.ends_at)>=new Date())})}
+async function loadComp(){C=await call('admin_competition',{p_id:compId});$('cTitle').textContent=C.competition.title;$('cBadge').innerHTML=togBtn(C.competition)+' '+kpill(C.competition)+' '+badge({...C.competition,available:C.competition.status==='open'&&(!C.competition.starts_at||new Date(C.competition.starts_at)<=new Date())&&(!C.competition.ends_at||new Date(C.competition.ends_at)>=new Date())})}
 document.querySelectorAll('[data-ct]').forEach(b=>b.onclick=()=>{ctab=b.dataset.ct;renderCTab()});
 function renderCTab(){
   document.querySelectorAll('[data-ct]').forEach(b=>b.classList.toggle('pri',b.dataset.ct===ctab));

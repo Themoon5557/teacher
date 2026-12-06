@@ -639,3 +639,18 @@ input.locked{background:#eef1ec;color:#6b766d;border-style:dashed;cursor:not-all
 #vQuiz[data-kind="memory"] .ring .t b{font-size:30px}
 .mc,.mc-f,.tile,.slot{white-space:normal}
 #vQuiz[data-kind="memory"] .qt{font-size:19px}
+/* ===== v10: انتهاء التحدي والدعم ===== */
+button.ok{color:var(--ok);border-color:#b9dfc8;background:var(--ok-bg)}
+.ended{margin-top:12px;border-radius:14px;padding:14px;background:linear-gradient(160deg,var(--gold-bg),#fff);border:1px solid #efdfb4;text-align:center}
+.en-h{display:flex;align-items:center;justify-content:center;gap:10px}
+.en-ic svg{width:44px;height:44px;display:block}
+.en-h b{display:block;font-family:"Readex Pro",sans-serif;font-size:19px;color:#7a5a12;text-align:start}.en-h small{display:block;color:var(--mut);font-size:13.5px;text-align:start}
+.en-m{margin:10px 0 8px;font-weight:700;color:var(--pri);font-size:15.5px}
+.support{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 10px;background:#fff;border:1px dashed var(--line);border-radius:12px;padding:8px 10px;font-size:14px}
+.support .sp-t{color:var(--mut)}.support b{font-family:"Readex Pro",sans-serif}
+.support .sp-a{display:inline-flex;gap:8px;align-items:center}
+.support a{font-weight:700;text-decoration:none}.support .wa{background:#e7f6ec;color:#1a7a40;border-radius:99px;padding:1px 10px}
+.noopen{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;background:linear-gradient(135deg,var(--pri-bg),#fff);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:18px}
+.noopen .en-ic svg{width:48px;height:48px}
+.noopen .no-t{flex:1 1 220px}.noopen .no-t b{font-family:"Readex Pro",sans-serif;font-size:18px}.noopen .no-t p{margin:2px 0 0;color:var(--pri);font-weight:500}
+.noopen .support{flex:1 1 260px}

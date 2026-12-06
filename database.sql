@@ -939,3 +939,5 @@ grant execute on function admin_save_competition(uuid, int, text, text, text, in
 do $$ begin
   execute replace(pg_get_functiondef('public.admin_overview'::regproc), 'select c.id, c.title, c.status,', 'select c.id, c.title, c.kind, c.status,');
 end $$;
+
+-- v10: admin_set_status(token, id, open|closed) زر فتح المسابقة وإنهائها؛ عند الفتح يُلغى موعد انتهاء مضى

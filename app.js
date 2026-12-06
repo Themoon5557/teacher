@@ -81,6 +81,10 @@ window.KINDS = {
   scramble: { n: 'رتّب الحروف', i: 'puzzle', d: 'حروف مبعثرة يرتّبها المعلم ليكوّن الكلمة بمساعدة تلميح', unit: 'كلمة' },
   memory: { n: 'اختبر ذاكرتك', i: 'brain', d: 'بطاقات مقلوبة يطابق فيها المعلم كل مصطلح بمعناه قبل انتهاء الوقت', unit: 'زوج' }
 };
+// التواصل والدعم
+window.SUPPORT = { name: 'أ. محمد الخولي', phone: '0594959948' };
+window.supportHTML = () => `<div class="support"><span class="sp-t">للتواصل والدعم</span><b>${SUPPORT.name}</b><span class="sp-a"><a class="l" href="tel:${SUPPORT.phone}" dir="ltr">${SUPPORT.phone}</a><a class="wa" href="https://wa.me/966${SUPPORT.phone.slice(1)}" target="_blank" rel="noopener">واتساب</a></span></div>`;
+window.NEXT_MSGS = ['التحدي القادم ينتظر بصمتك، فكن مستعداً!','كل تحدٍّ فرصة جديدة لتتألق، ترقّب الجولة القادمة','الصدارة تنتظر المجتهدين، استعد للتحدي القادم','شكراً لروحك المبادِرة، والمنافسة القادمة أقوى وأمتع'];
 window.kindOf = c => KINDS[(c && c.kind) || 'mcq'] || KINDS.mcq;
 window.QUOTES = [
   { t: 'المعلم المُلهِم يصنع أجيالاً تصنع المستقبل', i: 'sprout' },
