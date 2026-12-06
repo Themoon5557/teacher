@@ -15,7 +15,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261206074611">
+<link rel="stylesheet" href="style.css?v=20261206075026">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -117,7 +117,7 @@
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261206074611"></script>
+<script src="app.js?v=20261206075026"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -161,7 +161,7 @@ function card(c){
   if(done){
     const p=prevRank(c.id,m.rank);let ch='';
     if(p!=null&&p!==m.rank)ch=m.rank<p?'<span class="chg up">▲ تقدّمت '+(p-m.rank)+'</span>':'<span class="chg down">▼ تراجعت '+(m.rank-p)+'</span>';
-    body=`<div class="myrank"><div class="rk-badge ${rankClass(m.rank)}"><small>${rankLabel(m.rank)}</small><b>${m.rank}</b></div><div><div class="rk-of">من <b>${c.participants}</b> ${c.participants===1?'مشارك':'مشاركين'}</div><div class="muted small">درجتك <span class="l">${m.score} / ${m.total}</span>${c.kind==='memory'?' • '+m.moves+' محاولة':''}</div>${achievements(m)}${ch}</div></div>`;
+    body=`<div class="myrank"><div class="rk-badge ${rankClass(m.rank)}"><small>${rankLabel(m.rank)}</small><b>${m.rank}</b></div><div><div class="rk-of">من <b>${c.participants}</b> ${c.participants===1?'مشارك':'مشاركين'} <span class="muted small">${stLbl()}</span></div><div class="muted small">درجتك <span class="l">${m.score} / ${m.total}</span>${c.kind==='memory'?' • '+m.moves+' محاولة':''}</div>${achievements(m)}${ch}</div></div>`;
     foot=`<button class="sm" data-lb="${c.id}">لوحة الشرف</button>`+(c.status==='closed'?`<button class="sm" data-rv="${m.id}">مراجعة إجاباتي</button>`:'');
   }else if(m)foot=`<button class="pri full" data-go="${c.id}">أكمل المسابقة</button>`;
   else if(c.available)foot=`<button class="pri full" data-go="${c.id}" ${c.q_count?'':'disabled'}>ابدأ المسابقة</button>`;
@@ -173,6 +173,7 @@ function card(c){
 let ANYOPEN=true;
 function endedBox(c,done,sup=ANYOPEN){const msg=NEXT_MSGS[c.id%NEXT_MSGS.length];
   return `<div class="ended"><div class="en-h"><span class="en-ic">${ICONS.trophy}</span><div><b>انتهى التحدي</b><small>${done?'شكراً لمشاركتك، وتبقى نتيجتك وترتيبك محفوظين':'أُغلقت المشاركة في هذا التحدي'}</small></div></div><p class="en-m">${msg}</p>${sup?supportHTML():''}</div>`}
+function stLbl(){const st=H&&H.user.stage;return st&&st!=='المتوسطة والثانوية'?'في المرحلة '+st:st?'في المرحلتين':''}
 function secLabel(t){return t%60?t+' ثانية':t===60?'دقيقة':t===120?'دقيقتان':t/60+' دقائق'}
 function kindPill(c){const k=kindOf(c);return `<span class="kpill k-${c.kind||'mcq'}">${ICONS[k.i]}${k.n}</span>`}
 function compInfo(c){const k=kindOf(c);return c.kind==='memory'?`${c.q_count} أزواج • ${secLabel(c.time_limit)} للعبة كاملة`:`${c.q_count} ${k.unit} • ${secLabel(c.time_limit)} لكل ${k.unit}`}
@@ -188,7 +189,7 @@ function modal(t,html){$('mTitle').textContent=t;$('mBody').innerHTML=html;$('mo
 function closeModal(){if($('modal').dataset.lock==='1')return;$('modal').classList.add('hide')}
 $('mClose').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 function lbTable(rows){return rows.length?'<table class="lb"><tbody>'+rows.map(x=>`<tr class="${x.rank==1?'r1':''} ${x.me?'me':''}"><td class="rk">${medal(x.rank)}</td><td>${esc(x.name)}${x.me?' <span class="pill gold">أنت</span>':''}<div class="muted small">${esc(x.subject)}</div></td><td class="n"><span class="l">${x.score} / ${x.total}</span><div class="muted small">${fmtTime(x.total_ms)}</div></td></tr>`).join('')+'</tbody></table>':'<p class="muted">لا توجد نتائج بعد.</p>'}
-async function leaderboard(id){modal('لوحة الشرف','<div class="spin"></div>');try{const r=await call('comp_leaderboard',{p_comp:id});$('mTitle').textContent='لوحة الشرف';$('mBody').innerHTML=`<p class="muted small" style="margin:0 0 8px">${esc(r.title)} • أفضل 10</p>`+lbTable(r.rows)}catch(x){$('mBody').textContent='تعذّر التحميل'}}
+async function leaderboard(id){modal('لوحة الشرف','<div class="spin"></div>');try{const r=await call('comp_leaderboard',{p_comp:id});$('mTitle').textContent='لوحة الشرف';$('mBody').innerHTML=`<p class="muted small" style="margin:0 0 8px">${esc(r.title)} • أفضل 10 ${stLbl()}</p>`+lbTable(r.rows)}catch(x){$('mBody').textContent='تعذّر التحميل'}}
 async function review(id){modal('مراجعة إجاباتي','<div class="spin"></div>');try{const r=await call('my_review',{p_attempt:id});if(r.error)return $('mBody').textContent=r.error;
   const st=it=>it.ok?'<span class="pill ok">صحيحة</span>':it.choice==null?'<span class="pill red">'+(r.kind==='memory'?'لم تُكتشف':'انتهى الوقت')+'</span>':'<span class="pill red">خاطئة</span>';
   if(r.kind==='memory'){$('mBody').innerHTML=`<p class="muted small" style="margin-top:0">عدد المحاولات: ${r.moves}</p>`+r.items.map(it=>`<div class="qitem"><b>${esc(it.body)}</b> ↔ <b>${esc(it.options[0])}</b> ${st(it)}</div>`).join('');return}
@@ -210,7 +211,7 @@ async function loadBoards(){
   const m=b.mine;
   const mine=m?`<div class="myplace ${m.rank<=3?col[m.rank-1]:''}"><small>ترتيبك بين المشاركين</small><div class="mp-n"><b>${m.rank}</b><span>من ${b.participants}</span></div><div class="muted small">درجتك <span class="l">${m.score} / ${m.total}</span></div><p class="mp-msg">${m.rank===1?'أنت في الصدارة، حافظ عليها!':m.rank<=3?'أنت ضمن الأوائل، واصل التألق!':'المنافسة مستمرة، والمركز القادم لك!'}</p></div>`
     :`<div class="myplace"><small>ترتيبك بين المشاركين</small><div class="mp-n"><b>—</b></div><p class="mp-msg">شارك في المسابقة لتنافس على الصدارة</p></div>`;
-  $('lbBody').innerHTML=`<p class="muted small center" style="margin:0 0 6px">${esc(b.title.split(':')[0])} • ${b.participants} ${b.participants===1?'مشارك':'مشاركين'}</p><div class="lbwrap"><div class="podium">${place(1)}${place(0)}${place(2)}</div>${mine}</div>`;
+  $('lbBody').innerHTML=`<p class="muted small center" style="margin:0 0 6px">${esc(b.title.split(':')[0])} • ${b.participants} ${b.participants===1?'مشارك':'مشاركين'} ${stLbl()}</p><div class="lbwrap"><div class="podium">${place(1)}${place(0)}${place(2)}</div>${mine}</div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-board]');if(b){boardId=+b.dataset.board;loadBoards()}});
 

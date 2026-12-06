@@ -941,3 +941,6 @@ do $$ begin
 end $$;
 
 -- v10: admin_set_status(token, id, open|closed) زر فتح المسابقة وإنهائها؛ عند الفتح يُلغى موعد انتهاء مضى
+
+-- v11: _peer/_srank الترتيب داخل مرحلة المعلم (معلم المرحلتين يُحسب ضمن كل مرحلة ويرى الجميع)
+-- teacher_home/comp_leaderboard/teacher_leaderboards/next_question تعرض ترتيب المرحلة؛ admin_stage_board(token, stage) أول 10 والفائزون بالألقاب

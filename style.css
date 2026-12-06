@@ -654,3 +654,20 @@ button.ok{color:var(--ok);border-color:#b9dfc8;background:var(--ok-bg)}
 .noopen .en-ic svg{width:48px;height:48px}
 .noopen .no-t{flex:1 1 220px}.noopen .no-t b{font-family:"Readex Pro",sans-serif;font-size:18px}.noopen .no-t p{margin:2px 0 0;color:var(--pri);font-weight:500}
 .noopen .support{flex:1 1 260px}
+/* ===== v11: المراحل ===== */
+.stagebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:14px}
+.stagebar .sb-l{font-weight:700}
+.seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:99px;padding:4px;gap:4px}
+.seg button{border:0;background:none;border-radius:99px;min-height:36px;padding:4px 16px;font-weight:500;box-shadow:none}
+.seg button.on{background:var(--pri);color:#fff}
+.wins{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.win{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+.win-h b{display:block;font-family:"Readex Pro",sans-serif;font-size:15.5px;line-height:1.4}
+.podl{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.podl li{display:flex;align-items:center;gap:10px;border-radius:12px;padding:6px 10px;background:#f7f9f6}
+.podl li.gold{background:linear-gradient(90deg,#fdf3d6,#fff)}.podl li.silver{background:linear-gradient(90deg,#eef1f4,#fff)}.podl li.bronze{background:linear-gradient(90deg,#f7e6d8,#fff)}
+.podl .pi svg{width:30px;height:30px;display:block}
+.podl .pt{flex:1;display:flex;flex-direction:column;line-height:1.35}.podl .pt small{font-size:12px;color:var(--mut)}
+.podl .ps{font-weight:700}
+.perfect{margin-top:8px;font-size:14px}
+@media print{.stagebar .seg button:not(.on){display:none}}
