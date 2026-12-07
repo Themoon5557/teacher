@@ -671,3 +671,40 @@ button.ok{color:var(--ok);border-color:#b9dfc8;background:var(--ok-bg)}
 .podl .ps{font-weight:700}
 .perfect{margin-top:8px;font-size:14px}
 @media print{.stagebar .seg button:not(.on){display:none}}
+/* ===== v12: خمّن المعلم، رتّب الخطوات، تحدي الأقسام ===== */
+.qlab{display:block;font-size:14px;font-weight:500;color:var(--gold-d,#9a7414);margin-bottom:6px}
+.ord .ord-h{margin:0 0 10px;text-align:center}
+.steps{display:grid;gap:10px}
+.step{display:flex;align-items:center;gap:12px;text-align:start;justify-content:flex-start;padding:12px 14px;min-height:58px;border:2px solid var(--line);border-radius:14px;background:#fff;font-weight:500;white-space:normal;line-height:1.5;box-shadow:0 3px 0 #e6ebe4;transition:border-color .15s,background .15s}
+.step .sn{flex:none;width:34px;height:34px;border-radius:50%;border:2px dashed #c7d3c3;display:grid;place-items:center;font:700 17px "Readex Pro",sans-serif;color:#fff}
+.step.on{border-color:var(--pri);background:var(--pri-bg)}
+.step.on .sn{background:var(--pri);border:0}
+.steps.right .step{border-color:var(--ok);background:var(--ok-bg)}.steps.right .sn{background:var(--ok)}
+.steps.wrong .step.on{border-color:var(--red);background:var(--red-bg)}.steps.wrong .sn{background:var(--red)}
+.ord .btns{justify-content:center;margin-top:12px}
+.ordok{margin:6px 0 0;padding-inline-start:22px;text-align:start;font-weight:500;color:var(--ink)}
+.ordok li{margin:2px 0}
+.reveal .ordok{display:inline-block}
+/* تحدي الأقسام */
+.deptl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.deptl li{display:flex;align-items:center;gap:12px;padding:8px 12px;border-radius:12px;background:#f7f9f6;border:1px solid transparent}
+.deptl li.t1{background:linear-gradient(90deg,#fdf3d6,#fff)}.deptl li.t2{background:linear-gradient(90deg,#eef1f4,#fff)}.deptl li.t3{background:linear-gradient(90deg,#f7e6d8,#fff)}
+.deptl li.me{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri-bg)}
+.deptl .dr{flex:none;width:34px;display:grid;place-items:center}.deptl .dr svg{width:32px;height:32px}
+.deptl .tn{font-weight:700;color:var(--mut)}
+.deptl .dn{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.deptl .dn small{color:var(--mut);font-size:12.5px}
+.dbar{display:block;height:7px;border-radius:9px;background:#e8eee6;overflow:hidden;margin-top:3px}
+.dbar i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--pri),#4f9a45)}
+.deptl .dp{font:700 20px "Readex Pro",sans-serif;color:var(--pri)}
+/* المعلومات الطريفة */
+.factc .fc-h{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.factc .fc-ic svg{width:48px;height:48px;display:block}
+.myfact{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;background:#f7f9f6;margin-bottom:8px}
+.myfact>span:first-child{flex:1 1 200px;font-weight:500}
+.factrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.factrow>div:first-child{flex:1 1 220px}
+.dsel{min-height:34px;padding:2px 8px;font-size:13px;width:auto}
+.factc .fc-h{display:grid;grid-template-columns:52px 1fr;align-items:start}
+.factc .fc-h>div{min-width:0}.factc .fc-ic{width:52px}
+.reveal .ordok{display:block;width:fit-content;margin:6px auto 0}

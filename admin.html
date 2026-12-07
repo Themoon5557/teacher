@@ -16,7 +16,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261206075026">
+<link rel="stylesheet" href="style.css?v=20261207200850">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body class="wide">
@@ -57,6 +57,7 @@
       <div class="card topcard"><div class="card-h"><h2>لوحة الصدارة</h2><span class="pill gold" id="topTag">أول 10</span></div><div id="tTop"></div></div>
     </div>
     <div class="card" style="margin-top:18px"><div class="card-h"><h2>الفائزون بالألقاب</h2><span class="pill gold" id="winTag"></span></div><p class="muted small" style="margin:0 0 10px">أصحاب المراكز الثلاثة الأولى وأصحاب العلامة الكاملة في كل مسابقة، حسب المرحلة المختارة.</p><div class="wins" id="tWins"></div></div>
+    <div class="card" style="margin-top:18px"><div class="card-h"><h2>تحدي الأقسام</h2><span class="pill gold" id="deptTag"></span></div><p class="muted small" style="margin:0 0 10px">نقاط القسم = 70% من متوسط درجات معلميه + 30% من نسبة مشاركتهم، في المسابقات المفتوحة والمنتهية. يمكنك تعديل قسم أي معلم من صفحة «المعلمون».</p><ol class="deptl" id="tDepts"></ol></div>
     <div class="grid g3" style="margin-top:18px">
       <div class="card"><h2>توزيع الدرجات</h2><div id="chScore" class="bars"></div></div>
       <div class="card"><h2 style="margin-bottom:10px">المعلمون حسب المرحلة</h2><div id="chStage"></div></div>
@@ -92,6 +93,9 @@
     <div id="ctQs" class="hide">
       <div class="grid g12">
         <div>
+          <div class="card hide" id="factsCard"><div class="card-h"><h2>معلومات المعلمين الطريفة</h2><span class="pill" id="factsN"></span></div>
+            <p class="muted small" style="margin-top:0">يرسلها المعلمون من صفحتهم. اعتمد المناسب منها، ثم اضغط «توليد الأسئلة»: يصبح صاحب المعلومة إجابةً صحيحة مع 3 أسماء عشوائية من زملائه، ولا يُسأل هو عن معلومته.</p>
+            <div id="factsList"></div><div class="row" style="margin-top:10px"><button class="pri" id="bGen">توليد الأسئلة من المعلومات المعتمدة</button><button id="bFactsRf">تحديث</button></div></div>
           <form class="card" id="fQ">
             <h2 id="fQTitle">إضافة سؤال</h2>
             <div id="qFields"></div>
@@ -136,7 +140,7 @@
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261206075026"></script>
+<script src="app.js?v=20261207200850"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -222,6 +226,8 @@ function renderBoard(){
   $('topTag').textContent='أول 10 • '+lbl;$('winTag').textContent=lbl;
   const top=SB.top;
   $('tTop').innerHTML=top.length?'<ol class="toplist">'+top.map((x,k)=>`<li class="${k<3?['t1','t2','t3'][k]:''}"><span class="tr-ic">${k<3?trophy(['gold','silver','bronze'][k]):'<span class="tn">'+(k+1)+'</span>'}</span><span class="tw"><b>${esc(x.name)}</b><small>${esc(x.subject||'')}${x.stage?' • '+esc(x.stage):''}</small></span><span class="ts"><b>${x.correct}</b><small>إجابة صحيحة</small></span><span class="tp">${x.avg_pct}%</span></li>`).join('')+'</ol>':'<div class="empty"><img src="emblem.png" alt="">لا توجد مشاركات مكتملة في '+lbl+' بعد.</div>';
+  const D=(SB.depts||[]).filter(d=>d.teachers>0),mx=Math.max(1,...D.map(d=>d.points));$('deptTag').textContent=lbl;
+  $('tDepts').innerHTML=D.length?D.map((d,i)=>`<li class="${i<3&&d.done?['t1','t2','t3'][i]:''}"><span class="dr">${i<3&&d.done?trophy(['gold','silver','bronze'][i]):'<span class="tn">'+(i+1)+'</span>'}</span><span class="dn"><b>${esc(d.dept)}</b><small>${d.teachers} معلم • شارك ${d.parts} (${d.part_pct}%) • متوسط الدرجات ${d.avg_pct}%</small><span class="dbar"><i style="width:${Math.round(d.points/mx*100)}%"></i></span></span><span class="dp l">${d.points}</span></li>`).join(''):'<div class="empty">لا يوجد معلمون في '+lbl+'.</div>';
   const T=['بطل التحدي','المركز الثاني','المركز الثالث'],col=['gold','silver','bronze'];
   $('tWins').innerHTML=SB.winners.length?SB.winners.map(w=>`<div class="win"><div class="win-h"><b>${esc(w.title)}</b><span class="muted small">${kindOf(w).n} • ${w.participants} مشارك${w.status==='closed'?' • منتهية':''}</span></div><ul class="podl">${w.podium.map(p=>`<li class="${col[p.rank-1]}"><span class="pi">${trophy(col[p.rank-1])}</span><span class="pt"><small>${T[p.rank-1]}</small><b>${esc(p.name)}</b><span class="muted small">${esc(p.subject||'')}${p.stage?' • '+esc(p.stage):''}</span></span><span class="l ps">${p.score} / ${p.total}</span></li>`).join('')}</ul>${w.perfect.length?`<div class="perfect"><span class="bdg green">العلامة الكاملة</span> ${w.perfect.map(esc).join('، ')}</div>`:''}</div>`).join(''):'<div class="empty"><img src="emblem.png" alt="">لا يوجد فائزون في '+lbl+' بعد.</div>';
 }
@@ -246,9 +252,9 @@ $('bCompRf').onclick=async()=>{await loadComp();renderRes();toast('تم التح
 
 /* --- مساعدات حسب نوع المسابقة --- */
 const K=()=>(C&&C.competition&&C.competition.kind)||'mcq';
-function qLabel(q){if(!q)return 'سؤال محذوف';const k=K();return k==='scramble'?'الكلمة: '+q.options[0]+' (التلميح: '+q.body+')':k==='memory'?q.body+' ↔ '+q.options[0]:q.body}
-function rightText(q){if(!q)return '';const k=K();return k==='scramble'||k==='memory'?q.options[0]:q.options[q.correct]}
-function ansText(q,x){const k=K();if(x.c==null)return k==='memory'?'لم يُكتشف':'انتهى الوقت';if(k==='memory')return 'اكتُشف';if(k==='scramble')return x.t||'';return q?q.options[x.c]:''}
+function qLabel(q){if(!q)return 'سؤال محذوف';const k=K();if(k==='order')return q.body;return k==='scramble'?'الكلمة: '+q.options[0]+' (التلميح: '+q.body+')':k==='memory'?q.body+' ↔ '+q.options[0]:q.body}
+function rightText(q){if(!q)return '';const k=K();if(k==='order')return q.options.join(' ← ');return k==='scramble'||k==='memory'?q.options[0]:q.options[q.correct]}
+function ansText(q,x){const k=K();if(x.c==null)return k==='memory'?'لم يُكتشف':'انتهى الوقت';if(k==='memory')return 'اكتُشف';if(k==='scramble'||k==='order')return x.t||'';return q?q.options[x.c]:''}
 /* --- النتائج --- */
 const qmap=()=>Object.fromEntries(C.questions.map((q,i)=>[q.id,{...q,n:i+1}]));
 function fAtt(){const s=$('rSearch').value.trim().toLowerCase(),st=$('rStage').value;return C.attempts.filter(a=>(!st||a.stage===st||(st!=='المتوسطة والثانوية'&&a.stage==='المتوسطة والثانوية'))&&(!s||(a.name+' '+a.phone+' '+a.subject).toLowerCase().includes(s)))}
@@ -278,18 +284,21 @@ $('bCompPr').onclick=()=>{document.querySelectorAll('#cTable details').forEach(d
 
 /* --- الأسئلة --- */
 function optInputs(v=['','','',''],c=-1){$('qOpts').innerHTML=v.map((x,i)=>`<div class="optrow"><input type="radio" name="qc" value="${i}" ${i===c?'checked':''} aria-label="الإجابة الصحيحة ${LET[i]}"><input class="qo" placeholder="الخيار ${LET[i]}" value="${esc(x)}"></div>`).join('')}
-const QT={mcq:['إضافة سؤال','تعديل السؤال'],tf:['إضافة عبارة','تعديل العبارة'],scramble:['إضافة كلمة','تعديل الكلمة'],memory:['إضافة زوج بطاقات','تعديل الزوج']};
+const QT={guess:['إضافة سؤال يدوي','تعديل السؤال'],order:['إضافة مهمة ترتيب','تعديل المهمة'],mcq:['إضافة سؤال','تعديل السؤال'],tf:['إضافة عبارة','تعديل العبارة'],scramble:['إضافة كلمة','تعديل الكلمة'],memory:['إضافة زوج بطاقات','تعديل الزوج']};
 function qFields(q){const k=K();$('qFields').dataset.k=k;let h='';
+  if(k==='guess')h='<label for="qBody">المعلومة الطريفة</label><textarea id="qBody" rows="2" placeholder="مثال: أحفظ أسماء عواصم كل دول العالم"></textarea><label>أسماء المعلمين، واضغط الدائرة بجانب صاحب المعلومة</label><div id="qOpts"></div>';
+  if(k==='order')h='<label for="qBody">عنوان المهمة</label><input id="qBody" maxlength="120" placeholder="مثال: رتّب مستويات تصنيف بلوم المعدّل من الأدنى إلى الأعلى"><label for="qSteps">الخطوات بالترتيب الصحيح (خطوة في كل سطر، من 3 إلى 6)</label><textarea id="qSteps" rows="6" placeholder="التذكر&#10;الفهم&#10;التطبيق"></textarea><p class="muted small">تظهر الخطوات للمعلم مبعثرة، ويُحسب الجواب صحيحاً إذا رتّبها كلها كما كتبتها.</p>';
   if(k==='mcq')h='<label for="qBody">نص السؤال</label><textarea id="qBody" rows="3"></textarea><label>الخيارات، واضغط الدائرة بجانب الإجابة الصحيحة</label><div id="qOpts"></div>';
   if(k==='tf')h='<label for="qBody">العبارة</label><textarea id="qBody" rows="3" placeholder="مثال: صاحب نظرية الذكاءات المتعددة هو هوارد جاردنر"></textarea><label>الحكم الصحيح على العبارة</label><div class="tfpick"><label><input type="radio" name="qc" value="0"> <span class="t">✔ صح</span></label><label><input type="radio" name="qc" value="1"> <span class="f">✘ خطأ</span></label></div>';
   if(k==='scramble')h='<label for="qW">الكلمة (كلمة واحدة بلا مسافات)</label><input id="qW" maxlength="20" placeholder="مثال: إبداع"><label for="qBody">التلميح الذي يظهر للمعلم</label><textarea id="qBody" rows="2" placeholder="مثال: القدرة على إنتاج أفكار جديدة ومفيدة"></textarea><p class="muted small">تظهر حروف الكلمة مبعثرة، ويُقبل الجواب مع اختلاف الهمزات والتشكيل.</p>';
   if(k==='memory')h='<label for="qBody">البطاقة الأولى (المصطلح)</label><input id="qBody" maxlength="40" placeholder="مثال: الصف المقلوب"><label for="qW">البطاقة المطابقة لها (المعنى)</label><input id="qW" maxlength="60" placeholder="مثال: المحتوى في البيت والتطبيق في الصف"><p class="muted small">اجعل النص قصيراً ليظهر كاملاً على البطاقة في الجوال.</p>';
   $('qFields').innerHTML=h;
-  if(k==='mcq')optInputs(q?q.options:undefined,q?q.correct:-1);
-  if(q){$('qBody').value=q.body;if(k==='scramble'||k==='memory')$('qW').value=q.options[0];if(k==='tf'){const r=document.querySelector(`input[name=qc][value="${q.correct}"]`);if(r)r.checked=true}}
+  if(k==='mcq'||k==='guess')optInputs(q?q.options:undefined,q?q.correct:-1);
+  if(q){$('qBody').value=q.body;if(k==='scramble'||k==='memory')$('qW').value=q.options[0];if(k==='tf'){const r=document.querySelector(`input[name=qc][value="${q.correct}"]`);if(r)r.checked=true}if(k==='order')$('qSteps').value=q.options.join('\n')}
 }
 function readQ(){const k=K(),body=$('qBody').value.trim();
-  if(k==='mcq'){const o=[...document.querySelectorAll('.qo')].map(i=>i.value.trim()),c=document.querySelector('input[name=qc]:checked');
+  if(k==='order'){const o=$('qSteps').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!body)return 'اكتب عنوان المهمة';if(o.length<3||o.length>6)return 'اكتب من 3 إلى 6 خطوات';if(new Set(o).size!==o.length)return 'لا تكرّر الخطوة نفسها';return {body,o,c:0}}
+  if(k==='mcq'||k==='guess'){const o=[...document.querySelectorAll('.qo')].map(i=>i.value.trim()),c=document.querySelector('input[name=qc]:checked');
     if(!body)return 'اكتب نص السؤال';if(o.some(x=>!x))return 'أكمل الخيارات الأربعة';if(!c)return 'حدّد الإجابة الصحيحة';return {body,o,c:+c.value}}
   if(k==='tf'){const c=document.querySelector('input[name=qc]:checked');if(!body)return 'اكتب العبارة';if(!c)return 'حدّد هل العبارة صحيحة أم خاطئة';return {body,o:['صح','خطأ'],c:+c.value}}
   const w=$('qW').value.trim();
@@ -298,20 +307,26 @@ function readQ(){const k=K(),body=$('qBody').value.trim();
 function resetQ(){editQ=null;$('fQTitle').textContent=QT[K()][0];qFields();$('qAct').checked=true;$('bCancelQ').classList.add('hide');$('qErr').textContent=''}
 $('bCancelQ').onclick=resetQ;
 const SAMPLES={
+  order:['رتّب مستويات تصنيف بلوم المعدّل من الأدنى إلى الأعلى\nالتذكر\nالفهم\nالتطبيق\nالتحليل\nالتقويم\nالإبداع','رتّب خطوات حل المشكلة\nتحديد المشكلة\nجمع المعلومات\nاقتراح الحلول\nاختيار الحل الأنسب وتنفيذه\nتقييم النتائج','رتّب مراحل نموذج التعلم البنائي (5E)\nالتهيئة\nالاستكشاف\nالتفسير\nالتوسّع\nالتقويم','رتّب خطوات الطريقة العلمية\nالملاحظة\nطرح السؤال\nصياغة الفرضية\nإجراء التجربة\nتحليل النتائج\nالاستنتاج','رتّب خطوات استراتيجية «فكّر، زاوج، شارك»\nيفكّر الطالب منفرداً\nيناقش زميله\nيشارك الصف','رتّب أعمدة جدول التعلم KWL\nماذا أعرف؟\nماذا أريد أن أعرف؟\nماذا تعلّمت؟','رتّب مراحل التخطيط للدرس وتنفيذه\nتحديد الأهداف التعليمية\nاختيار الاستراتيجيات والوسائل\nتنفيذ الدرس\nتقويم تحقق الأهداف','رتّب مراحل التعلم بالمشروع\nاختيار المشروع\nالتخطيط له\nالتنفيذ\nالعرض والتقويم','رتّب مراحل التعليم العام\nالابتدائية\nالمتوسطة\nالثانوية','رتّب خطوات حصة الصف المقلوب\nيشاهد الطالب المحتوى في البيت\nمناقشة الأسئلة في بداية الحصة\nتطبيق الأنشطة في الصف\nالتقويم والتغذية الراجعة'],
   tf:['صاحب نظرية الذكاءات المتعددة هو هوارد جاردنر | صح','يضع تصنيف بلوم المعدَّل مستوى «الإبداع» في قمته | صح','في استراتيجية القبعات الست ترمز القبعة السوداء إلى التفاؤل | خطأ','يُجرى التقويم الختامي أثناء التعلم بهدف تحسينه | خطأ','في الصف المقلوب يطّلع الطالب على المحتوى قبل الحصة | صح','تبدأ استراتيجية «فكّر، زاوج، شارك» بالعمل الجماعي | خطأ','ترمز القبعة الخضراء إلى الإبداع والأفكار الجديدة | صح','التغذية الراجعة الفورية تساعد على تثبيت التعلم | صح','يتكوّن جدول KWL من: ماذا أعرف، ماذا أريد أن أعرف، ماذا تعلّمت | صح','«التذكر» هو أعلى مستويات تصنيف بلوم | خطأ','يجعل التعلم النشط الطالبَ محور العملية التعليمية | صح','ترمز القبعة البيضاء إلى المشاعر والحدس | خطأ','منح الطلاب وقت انتظار كافياً بعد السؤال يحسّن جودة إجاباتهم | صح','التدريس المتمايز يعني تقديم المحتوى بالطريقة نفسها لجميع الطلاب | خطأ','تبدأ الخريطة الذهنية بفكرة مركزية تتفرع منها الأفكار | صح','يشترط العصف الذهني تقييم كل فكرة فور طرحها | خطأ','أداة «سكامبر» من أدوات تنمية التفكير الإبداعي | صح','يكون التقويم التشخيصي عادةً قبل البدء في التعلم | صح','الذكاء اللغوي أحد الذكاءات المتعددة عند جاردنر | صح','يقتصر التعلم بالمشروع على الحفظ والاسترجاع | خطأ'],
   scramble:['إبداع | القدرة على إنتاج أفكار جديدة ومفيدة','تحفيز | دفع الطالب وتشجيعه نحو التعلم','تقويم | قياس مدى تحقق أهداف التعلم بهدف تحسينه','مهارة | أداء يُتقَن بالممارسة والتدريب','تعاون | العمل معاً لتحقيق هدف مشترك','فضول | رغبة تدفع إلى السؤال والاكتشاف','قيادة | توجيه الفريق نحو الهدف','ابتكار | تحويل الفكرة الجديدة إلى منتج أو حل','تخطيط | أولى خطوات الدرس الناجح قبل تنفيذه','حوار | تبادل الآراء بهدوء واحترام'],
   memory:['التعلم التعاوني | مجموعات صغيرة بأدوار محددة','العصف الذهني | توليد أكبر عدد من الأفكار دون نقد','الخريطة الذهنية | تنظيم الأفكار حول فكرة مركزية','التعلم بالمشروع | منتج حقيقي يحل مشكلة','الصف المقلوب | المحتوى في البيت والتطبيق في الصف','التقويم التكويني | تقويم أثناء التعلم لتحسينه','التعلم باللعب | ألعاب هادفة تحقق أهدافاً تعليمية','فكّر، زاوج، شارك | فردي ثم ثنائي ثم جماعي','لعب الأدوار | تقمّص شخصيات لمعايشة الموقف','القبعات الست | ست زوايا للتفكير في القضية']};
+const IMP0={
+  guess:['اكتب المعلومة في سطر، ثم أربعة أسماء، وعلامة * قبل صاحب المعلومة، وسطر فارغ بين كل سؤالين. والأسهل: اعتمد معلومات المعلمين أعلاه ثم اضغط «توليد الأسئلة».','أحفظ أسماء عواصم كل دول العالم\n*أ. فلان\nأ. فلان\nأ. فلان\nأ. فلان'],
+  order:['عنوان المهمة في سطر، ثم خطواتها بالترتيب الصحيح كل خطوة في سطر، وسطر فارغ بين كل مهمتين.','رتّب مراحل التعليم العام\nالابتدائية\nالمتوسطة\nالثانوية']};
 const IMP={
   mcq:['سطر للسؤال، ثم أربعة أسطر للخيارات، وعلامة * قبل الإجابة الصحيحة، وسطر فارغ بين كل سؤالين.','ما أعلى مستوى في تصنيف بلوم المعدَّل؟\nالتقويم\nالتطبيق\n*الإبداع\nالتحليل'],
   tf:['سطر لكل عبارة: العبارة ثم علامة | ثم «صح» أو «خطأ».','الخريطة الذهنية تبدأ بفكرة مركزية | صح\nمستوى التذكر أعلى مستويات بلوم | خطأ'],
   scramble:['سطر لكل كلمة: الكلمة ثم علامة | ثم التلميح.','إبداع | القدرة على إنتاج أفكار جديدة ومفيدة\nتعاون | العمل معاً لتحقيق هدف مشترك'],
   memory:['سطر لكل زوج: البطاقة الأولى ثم علامة | ثم البطاقة المطابقة لها.','الصف المقلوب | المحتوى في البيت والتطبيق في الصف\nالعصف الذهني | توليد أكبر عدد من الأفكار دون نقد']};
+Object.assign(IMP,IMP0);
 function renderQs(){
   const k=K();if($('qFields').dataset.k!==k){resetQ()}
+  $('factsCard').classList.toggle('hide',k!=='guess');if(k==='guess')loadFacts();
   $('impHelp').textContent=IMP[k][0];$('imp').placeholder=IMP[k][1].replace(/\\n/g,'\n');
   $('bSamples').classList.toggle('hide',!SAMPLES[k]);if(SAMPLES[k])$('bSamples').textContent='أمثلة جاهزة ('+SAMPLES[k].length+')';
   $('qCount').textContent=C.questions.filter(q=>q.active).length+' مفعّل من '+C.questions.length+' • يظهر للمعلم '+Math.min(C.competition.max_questions,C.questions.filter(q=>q.active).length);
-  const qBody=q=>k==='tf'?`<b>${esc(q.body)}</b> <span class="pill ${q.correct===0?'ok':'red'}">${q.correct===0?'✔ صح':'✘ خطأ'}</span>`:k==='scramble'?`<b>${esc(q.options[0])}</b><div class="muted small">التلميح: ${esc(q.body)}</div>`:k==='memory'?`<div class="pairv"><span>${esc(q.body)}</span><i>↔</i><span>${esc(q.options[0])}</span></div>`:`<b>${esc(q.body)}</b><ol>${q.options.map((o,j)=>`<li class="${j===q.correct?'c':''}">${esc(o)}${j===q.correct?' ✔':''}</li>`).join('')}</ol>`;
+  const qBody=q=>k==='order'?`<b>${esc(q.body)}</b><ol class="ordok">${q.options.map(o=>'<li>'+esc(o)+'</li>').join('')}</ol>`:k==='tf'?`<b>${esc(q.body)}</b> <span class="pill ${q.correct===0?'ok':'red'}">${q.correct===0?'✔ صح':'✘ خطأ'}</span>`:k==='scramble'?`<b>${esc(q.options[0])}</b><div class="muted small">التلميح: ${esc(q.body)}</div>`:k==='memory'?`<div class="pairv"><span>${esc(q.body)}</span><i>↔</i><span>${esc(q.options[0])}</span></div>`:`<b>${esc(q.body)}</b><ol>${q.options.map((o,j)=>`<li class="${j===q.correct?'c':''}">${esc(o)}${j===q.correct?' ✔':''}</li>`).join('')}</ol>`;
   $('qList').innerHTML=C.questions.map((q,i)=>`<div class="qitem ${q.active?'':'off'}"><span class="qn">${i+1}.</span> ${q.active?'':'<span class="pill grey">موقوف</span>'}${qBody(q)}<div class="row" style="margin-top:8px"><button class="sm" data-ed="${q.id}">تعديل</button><button class="sm" data-tg="${q.id}">${q.active?'إيقاف':'تفعيل'}</button><button class="sm danger" data-dq="${q.id}">حذف</button></div></div>`).join('')||'<div class="empty"><img src="emblem.png" alt="">لا توجد أسئلة. أضفها من النموذج أو بالاستيراد.</div>';
 }
 $('qList').addEventListener('click',async e=>{
@@ -325,7 +340,9 @@ $('fQ').addEventListener('submit',async e=>{e.preventDefault();$('qErr').textCon
   $('bSaveQ').disabled=true;try{const r=await call('admin_save_question',{p_id:editQ,p_comp:compId,p_body:v.body,p_options:v.o,p_correct:v.c,p_active:$('qAct').checked});if(r.error)return $('qErr').textContent=r.error;toast(editQ?(r.regraded?'تم حفظ التعديل، وأُعيد تصحيح إجابات '+r.regraded+' مشارك':'تم حفظ التعديل'):'تمت الإضافة');resetQ();await loadComp();renderQs()}catch(x){}finally{$('bSaveQ').disabled=false}});
 function parseImport(t){
   const k=K();
-  if(k!=='mcq'){const L=t.replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean);
+  if(k==='order'){return t.replace(/\r/g,'').split(/\n\s*\n/).map(b=>b.split('\n').map(l=>l.trim()).filter(Boolean)).filter(b=>b.length).map((b,i)=>{
+      if(b.length<4||b.length>7)throw new Error('المهمة '+(i+1)+': اكتب العنوان ثم من 3 إلى 6 خطوات');return {body:b[0],o:b.slice(1),c:0}})}
+  if(k!=='mcq'&&k!=='guess'){const L=t.replace(/\r/g,'').split('\n').map(l=>l.trim()).filter(Boolean);
     return L.map((l,i)=>{const parts=l.split('|').map(x=>x.trim());if(parts.length!==2||!parts[0]||!parts[1])throw new Error('السطر '+(i+1)+': افصل بين الجزأين بعلامة |');
       const a=parts[0].replace(/^\s*([0-9٠-٩]+)\s*[\.\-\)]\s*/,''),b=parts[1];
       if(k==='tf'){const c=/^(صح|صحيح|صحيحة|ص)$/.test(b)?0:/^(خطأ|خطا|خاطئ|خاطئة|خ)$/.test(b)?1:-1;if(c<0)throw new Error('السطر '+(i+1)+': اكتب بعد العلامة | «صح» أو «خطأ»');return {body:a,o:['صح','خطأ'],c}}
@@ -341,7 +358,22 @@ $('bImp').onclick=async()=>{$('iErr').textContent='';let L;try{L=parseImport($('
   if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='تأكيد استيراد '+L.length+' '+kindOf(C.competition).unit;return}
   b.disabled=true;let n=0;try{for(const q of L){const r=await call('admin_save_question',{p_id:null,p_comp:compId,p_body:q.body,p_options:q.o,p_correct:q.c,p_active:true});if(!r.error)n++}toast('تم استيراد '+n+' '+kindOf(C.competition).unit);$('imp').value='';await loadComp();renderQs()}catch(e){$('iErr').textContent='توقف الاستيراد بعد '+n+' سؤال'}finally{b.disabled=false;b.dataset.c='';b.textContent='معاينة واستيراد'}};
 
-$('bSamples').onclick=()=>{const S0=SAMPLES[K()];if(!S0)return;$('imp').value=S0.join('\n');$('iErr').textContent='';toast('راجع الأمثلة ثم اضغط «معاينة واستيراد»')};
+$('bSamples').onclick=()=>{const S0=SAMPLES[K()];if(!S0)return;$('imp').value=S0.join(K()==='order'?'\n\n':'\n');$('iErr').textContent='';toast('راجع الأمثلة ثم اضغط «معاينة واستيراد»')};
+document.addEventListener('change',async e=>{const sl=e.target.closest('[data-dept]');if(!sl)return;
+  try{const r=await call('admin_set_dept',{p_user:sl.dataset.dept,p_dept:sl.value});if(r.error)return toast(r.error,true);toast('تم تحديث القسم');const u=(T||[]).find(x=>x.id===sl.dataset.dept);if(u)u.dept=sl.value;SB=null}catch(x){}});
+/* --- معلومات المعلمين (خمّن المعلم) --- */
+let FACTS=[];
+async function loadFacts(){try{FACTS=await call('admin_fun_facts',{})}catch(e){return}renderFacts()}
+function renderFacts(){const S={pending:['grey','بانتظار المراجعة'],approved:['ok','معتمدة'],rejected:['red','مرفوضة']};
+  const used=new Set(C.questions.map(q=>q.fact_id).filter(Boolean)),ap=FACTS.filter(f=>f.status==='approved'&&!used.has(f.id)).length;
+  $('factsN').textContent=FACTS.length+' معلومة • '+FACTS.filter(f=>f.status==='pending').length+' بانتظار المراجعة';
+  $('bGen').textContent=ap?'توليد '+ap+' سؤال من المعلومات المعتمدة':'لا توجد معلومات معتمدة جديدة';$('bGen').disabled=!ap;
+  $('factsList').innerHTML=FACTS.length?FACTS.map(f=>`<div class="factrow"><div><b>${esc(f.fact)}</b><div class="muted small">${esc(f.name)} • ${esc(f.subject||'')} • ${esc(f.stage||'')}${used.has(f.id)?' • <span style="color:var(--ok)">مُضافة لهذه المسابقة</span>':''}</div></div><span class="pill ${S[f.status][0]}">${S[f.status][1]}</span><div class="row">${f.status!=='approved'?`<button class="sm ok" data-fs="${f.id}|approved">اعتماد</button>`:''}${f.status!=='rejected'?`<button class="sm danger" data-fs="${f.id}|rejected">رفض</button>`:''}</div></div>`).join(''):'<div class="empty">لم يرسل المعلمون معلومات بعد. يجدون بطاقة «شارك معلومة طريفة عنك» في صفحتهم الرئيسية.</div>'}
+$('factsList').addEventListener('click',async e=>{const b=e.target.closest('[data-fs]');if(!b)return;const [id,st]=b.dataset.fs.split('|');b.disabled=true;
+  try{const r=await call('admin_fact_status',{p_id:+id,p_status:st});if(r.error)return toast(r.error,true);await loadFacts()}catch(x){b.disabled=false}});
+$('bFactsRf').onclick=loadFacts;
+$('bGen').onclick=async()=>{$('bGen').disabled=true;try{const r=await call('admin_generate_guess',{p_comp:compId});if(r.error){toast(r.error,true);$('bGen').disabled=false;return}
+  toast('أُضيف '+r.added+' سؤال');await loadComp();renderCTab()}catch(x){$('bGen').disabled=false}};
 /* --- الإعدادات --- */
 const toLocal=d=>{if(!d)return '';const x=new Date(d);x.setMinutes(x.getMinutes()-x.getTimezoneOffset());return x.toISOString().slice(0,16)};
 function renderSet(){const c=C.competition;
@@ -362,6 +394,8 @@ function renderSet(){const c=C.competition;
   const KL={mcq:['مدة السؤال (ثانية)','عدد الأسئلة لكل معلم',5,600,1,100,60,20,'يظهر لكل معلم عدد الأسئلة المحدد مختاراً عشوائياً من بنك الأسئلة.'],
     tf:['مدة العبارة (ثانية)','عدد العبارات لكل معلم',5,600,1,100,15,20,'مدة قصيرة (10 إلى 20 ثانية) تجعل التحدي أسرع وأكثر حماساً.'],
     scramble:['مدة الكلمة (ثانية)','عدد الكلمات لكل معلم',5,600,1,100,45,10,'يناسب الكلمات من 4 إلى 8 حروف، مع تلميح واضح.'],
+    guess:['مدة السؤال (ثانية)','عدد الأسئلة لكل معلم',5,600,1,100,30,15,'تُبنى الأسئلة من معلومات طريفة يرسلها المعلمون من صفحتهم وتعتمدها أنت.'],
+    order:['مدة المهمة (ثانية)','عدد المهام لكل معلم',5,600,1,100,60,8,'من 3 إلى 6 خطوات لكل مهمة، ودقيقة مدة مناسبة.'],
     memory:['مدة اللعبة كاملة (ثانية)','عدد الأزواج في اللوحة (2 إلى 12)',20,900,2,12,120,8,'8 أزواج تكوّن لوحة من 16 بطاقة، ودقيقتان مدة مناسبة لها.']};
   const setK=(k,fresh)=>{const v=KL[k];$('cTlL').textContent=v[0];$('cML').textContent=v[1];$('cTl').min=v[2];$('cTl').max=v[3];$('cM').min=v[4];$('cM').max=v[5];$('cKHint').textContent=v[8];
     if(fresh){$('cTl').value=v[6];$('cM').value=v[7]}document.querySelectorAll('#cK .kopt').forEach(l=>l.classList.toggle('on',l.querySelector('input').value===k))};
@@ -381,7 +415,7 @@ async function loadTeachers(){$('tTeachers').innerHTML='<div class="spin"></div>
 ['tSearch','tStage','tRole'].forEach(i=>$(i).addEventListener('input',()=>renderTeachers()));
 function fT(){const s=$('tSearch').value.trim().toLowerCase(),st=$('tStage').value,ro=$('tRole').value;return (T||[]).filter(u=>(!st||u.stage===st)&&(!ro||u.role===ro)&&(!s||(u.name+' '+u.phone+' '+u.subject).toLowerCase().includes(s)))}
 function renderTeachers(){const L=fT();
-  $('tTeachers').innerHTML=L.length?'<table class="stack"><thead><tr><th>الاسم</th><th>الجوال</th><th>المرحلة</th><th>التخصص</th><th>مسابقات</th><th>المتوسط</th><th>آخر دخول</th><th class="no-print">إجراءات</th></tr></thead><tbody>'+L.map(u=>`<tr style="${u.active?'':'opacity:.55'}"><td><b>${esc(u.name)}</b> ${u.role==='admin'?'<span class="pill red">مسؤول</span>':''} ${u.active?'':'<span class="pill grey">موقوف</span>'}</td><td class="n"><a class="l" href="tel:${esc(u.phone)}">${esc(u.phone)}</a></td><td>${esc(u.stage)}</td><td>${esc(u.subject)}</td><td class="n">${u.comps}</td><td class="n">${u.avg_pct!=null?u.avg_pct+'%':'—'}</td><td class="n small">${esc(fmtDateTime(u.last_login))}</td><td class="no-print"><div class="row"><button class="sm" data-pw="${u.id}">كلمة مرور</button><button class="sm" data-act="${u.id}">${u.active?'إيقاف':'تفعيل'}</button><button class="sm" data-role="${u.id}">${u.role==='admin'?'إلغاء الإدارة':'جعله مسؤولاً'}</button></div></td></tr>`).join('')+'</tbody></table><p class="muted small">'+L.length+' حساب</p>':'<div class="empty">لا توجد حسابات مطابقة.</div>'}
+  $('tTeachers').innerHTML=L.length?'<table class="stack"><thead><tr><th>الاسم</th><th>الجوال</th><th>المرحلة</th><th>التخصص</th><th>القسم</th><th>مسابقات</th><th>المتوسط</th><th>آخر دخول</th><th class="no-print">إجراءات</th></tr></thead><tbody>'+L.map(u=>`<tr style="${u.active?'':'opacity:.55'}"><td><b>${esc(u.name)}</b> ${u.role==='admin'?'<span class="pill red">مسؤول</span>':''} ${u.active?'':'<span class="pill grey">موقوف</span>'}</td><td class="n"><a class="l" href="tel:${esc(u.phone)}">${esc(u.phone)}</a></td><td>${esc(u.stage)}</td><td>${esc(u.subject)}</td><td>${u.role==='teacher'?`<select class="dsel" data-dept="${u.id}">${DEPTS.map(d=>`<option ${d===u.dept?'selected':''}>${d}</option>`).join('')}</select>`:'—'}</td><td class="n">${u.comps}</td><td class="n">${u.avg_pct!=null?u.avg_pct+'%':'—'}</td><td class="n small">${esc(fmtDateTime(u.last_login))}</td><td class="no-print"><div class="row"><button class="sm" data-pw="${u.id}">كلمة مرور</button><button class="sm" data-act="${u.id}">${u.active?'إيقاف':'تفعيل'}</button><button class="sm" data-role="${u.id}">${u.role==='admin'?'إلغاء الإدارة':'جعله مسؤولاً'}</button></div></td></tr>`).join('')+'</tbody></table><p class="muted small">'+L.length+' حساب</p>':'<div class="empty">لا توجد حسابات مطابقة.</div>'}
 $('tTeachers').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.pw||b.dataset.act||b.dataset.role,u=T.find(x=>x.id===id);if(!u)return;
   if(b.dataset.pw){modal('إعادة تعيين كلمة مرور: '+u.name,`<form id="fRp"><label for="rp">كلمة المرور الجديدة (6 أحرف على الأقل)</label><input id="rp" dir="ltr" value="${Math.random().toString().slice(2,8)}"><p class="muted small">أبلغ المعلم بها، ويستطيع تغييرها من ملفه الشخصي.</p><p class="err" id="rpErr"></p><button class="pri">حفظ</button></form>`);
     $('fRp').onsubmit=async ev=>{ev.preventDefault();const r=await call('admin_update_user',{p_user:id,p_active:null,p_role:null,p_new_password:$('rp').value});if(r.error)return $('rpErr').textContent=r.error;closeModal();toast('تم تعيين كلمة المرور الجديدة')};return}
@@ -428,15 +462,16 @@ $('bDashXl').onclick=async()=>{
     const sum=[['المؤشر','القيمة'],['المعلمون المسجّلون',k.teachers],['المعلمون المشاركون',k.active_teachers],['عدد المسابقات',k.competitions],['المسابقات المفتوحة',k.open],['المشاركات المكتملة',k.done],['قيد الإجابة',k.in_progress],['متوسط الدرجات %',k.avg_pct??''],['متوسط وقت المسابقة',k.avg_ms?fmtTime(k.avg_ms):''],['عدد الأسئلة',k.questions],['تاريخ التقرير',new Date().toLocaleString('ar-SA-u-ca-gregory')]];
     const comps=[['المسابقة','الحالة','الفئة','الأسئلة','المشاركون','أكملوا','متوسط الدرجات %','تاريخ الإنشاء']].concat(O.competitions.map(c=>[c.title,STATUS[c.status][0],c.stage_target,c.q_count,c.participants,c.done,c.avg_pct??'',fmtDate(c.created_at)]));
     const res=[['المسابقة','الترتيب','الاسم','الجوال','المرحلة','التخصص','الدرجة','من','النسبة %','الوقت','الحالة','تاريخ الانتهاء']].concat(all.map(r=>[r.title,r.rank??'',r.name,r.phone,r.stage,r.subject,r.score,r.total,pct(r.score,r.total),fmtTime(r.total_ms),r.status==='done'?'مكتمل':'قيد الإجابة',fmtDateTime(r.finished_at)]));
-    const t=[['الاسم','الجوال','نوع الحساب','المرحلة','التخصص','مسابقات مكتملة','إجابات صحيحة','متوسط الدرجات %','الحالة','تاريخ التسجيل','آخر دخول']].concat(tch.map(u=>[u.name,u.phone,u.role==='admin'?'مسؤول':'معلم',u.stage,u.subject,u.comps,u.correct,u.avg_pct??'',u.active?'فعّال':'موقوف',fmtDate(u.created_at),fmtDateTime(u.last_login)]));
+    const t=[['الاسم','الجوال','نوع الحساب','المرحلة','التخصص','القسم','مسابقات مكتملة','إجابات صحيحة','متوسط الدرجات %','الحالة','تاريخ التسجيل','آخر دخول']].concat(tch.map(u=>[u.name,u.phone,u.role==='admin'?'مسؤول':'معلم',u.stage,u.subject,u.dept||'',u.comps,u.correct,u.avg_pct??'',u.active?'فعّال':'موقوف',fmtDate(u.created_at),fmtDateTime(u.last_login)]));
     const SBx=SB&&SB.stage===ST?SB:{top:O.top,winners:[]};
     const top=[['الترتيب','الاسم','المرحلة','التخصص','مسابقات','إجابات صحيحة','متوسط %']].concat(SBx.top.map((x,i)=>[i+1,x.name,x.stage,x.subject,x.comps,x.correct,x.avg_pct]));
     const T=['بطل التحدي','المركز الثاني','المركز الثالث'];
     const wins=[['المسابقة','اللقب','الاسم','المرحلة','التخصص','الدرجة','من']];SBx.winners.forEach(w=>{w.podium.forEach(p=>wins.push([w.title,T[p.rank-1],p.name,p.stage,p.subject,p.score,p.total]))});
-    saveBook('تقرير تحديات المعلم الملهم',[['الملخص',sum],['المسابقات',comps],['كل النتائج',res],['المعلمون',t],['أفضل 10 - '+(ST==='الكل'?'كل المراحل':ST),top],['الفائزون بالألقاب',wins]]);
+    const dep=[['الترتيب','القسم','عدد المعلمين','المشاركون','نسبة المشاركة %','متوسط الدرجات %','النقاط']].concat((SBx.depts||[]).filter(d=>d.teachers>0).map((d,i)=>[i+1,d.dept,d.teachers,d.parts,d.part_pct,d.avg_pct,d.points]));
+    saveBook('تقرير تحديات المعلم الملهم',[['الملخص',sum],['المسابقات',comps],['كل النتائج',res],['المعلمون',t],['أفضل 10 - '+(ST==='الكل'?'كل المراحل':ST),top],['الفائزون بالألقاب',wins],['تحدي الأقسام',dep]]);
   }catch(e){}
 };
-$('bTXl').onclick=()=>{const L=fT();saveBook('المعلمون',[['المعلمون',[['الاسم','الجوال','نوع الحساب','المرحلة','التخصص','مسابقات مكتملة','إجابات صحيحة','متوسط %','الحالة','تاريخ التسجيل']].concat(L.map(u=>[u.name,u.phone,u.role==='admin'?'مسؤول':'معلم',u.stage,u.subject,u.comps,u.correct,u.avg_pct??'',u.active?'فعّال':'موقوف',fmtDate(u.created_at)]))]])};
+$('bTXl').onclick=()=>{const L=fT();saveBook('المعلمون',[['المعلمون',[['الاسم','الجوال','نوع الحساب','المرحلة','التخصص','القسم','مسابقات مكتملة','إجابات صحيحة','متوسط %','الحالة','تاريخ التسجيل']].concat(L.map(u=>[u.name,u.phone,u.role==='admin'?'مسؤول':'معلم',u.stage,u.subject,u.dept||'',u.comps,u.correct,u.avg_pct??'',u.active?'فعّال':'موقوف',fmtDate(u.created_at)]))]])};
 }
 </script>
 </body>

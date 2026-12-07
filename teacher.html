@@ -15,7 +15,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261206075026">
+<link rel="stylesheet" href="style.css?v=20261207200850">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -52,6 +52,17 @@
       <h2 class="sec-t">لوحة الصدارة</h2>
       <div class="card"><div class="lbtabs" id="lbTabs"></div><div id="lbBody"></div></div>
     </section>
+    <section id="deptSec" class="hide" style="margin-top:26px">
+      <h2 class="sec-t">تحدي الأقسام</h2>
+      <div class="card"><p class="muted small" style="margin-top:0" id="deptNote"></p><ol class="deptl" id="deptList"></ol></div>
+    </section>
+    <section style="margin-top:26px">
+      <div class="card factc"><div class="fc-h"><span class="fc-ic" id="fcIc"></span><div><h2 style="margin:0">شارك معلومة طريفة عنك</h2><p class="muted small" style="margin:2px 0 0">قد تظهر في مسابقة «خمّن المعلم» بعد موافقة الإدارة، ليخمّن زملاؤك صاحبها. لن تُسأل أنت عن معلومتك.</p></div></div>
+        <div id="myFacts"></div>
+        <form id="fFact" class="row"><input id="factIn" maxlength="200" placeholder="مثال: أحفظ أسماء عواصم كل دول العالم" style="flex:1 1 240px;width:auto"><button class="pri">إرسال</button></form>
+        <p class="err" id="factErr"></p>
+      </div>
+    </section>
   </section>
 
   <!-- قبل البدء -->
@@ -87,6 +98,12 @@
           <p class="reveal" id="reveal"></p>
         </div>
         <div class="mem hide" id="mem"></div>
+        <div class="ord hide" id="ord">
+          <p class="muted small ord-h">اضغط الخطوات بالترتيب من الأولى إلى الأخيرة، واضغط أي خطوة مرقّمة لإلغائها.</p>
+          <div class="steps" id="steps"></div>
+          <div class="row btns"><button class="pri" id="bOrd" disabled>تأكيد الترتيب</button><button id="bOrdClr">مسح الكل</button></div>
+          <div class="reveal" id="ordRev"></div>
+        </div>
         <p class="err" id="qErr" role="alert"></p>
       </div>
       <aside class="side">
@@ -117,7 +134,7 @@
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261206075026"></script>
+<script src="app.js?v=20261207200850"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -148,6 +165,7 @@ async function loadHome(){
   const u=H.user;S.user=u;
   $('hello').textContent='أ. '+u.name;
   $('helloSub').textContent=[u.subject,u.stage?'المرحلة '+u.stage:''].filter(Boolean).join(' • ');
+  renderDepts();renderFacts();
   const anyOpen=H.competitions.some(c=>c.available);ANYOPEN=anyOpen;
   $('noOpen').classList.toggle('hide',anyOpen||!H.competitions.length);
   if(!anyOpen)$('noOpen').innerHTML=`<span class="en-ic">${ICONS.rocket}</span><div class="no-t"><b>لا يوجد تحدٍّ مفتوح الآن</b><p>${NEXT_MSGS[new Date().getDate()%NEXT_MSGS.length]}</p></div>${supportHTML()}`;
@@ -174,6 +192,24 @@ let ANYOPEN=true;
 function endedBox(c,done,sup=ANYOPEN){const msg=NEXT_MSGS[c.id%NEXT_MSGS.length];
   return `<div class="ended"><div class="en-h"><span class="en-ic">${ICONS.trophy}</span><div><b>انتهى التحدي</b><small>${done?'شكراً لمشاركتك، وتبقى نتيجتك وترتيبك محفوظين':'أُغلقت المشاركة في هذا التحدي'}</small></div></div><p class="en-m">${msg}</p>${sup?supportHTML():''}</div>`}
 function stLbl(){const st=H&&H.user.stage;return st&&st!=='المتوسطة والثانوية'?'في المرحلة '+st:st?'في المرحلتين':''}
+function renderDepts(){
+  const D=(H.depts||[]).filter(d=>d.teachers>0),my=H.user.dept,any=D.some(d=>d.done>0);
+  $('deptSec').classList.toggle('hide',!any);if(!any)return;
+  const mx=Math.max(1,...D.map(d=>d.points));
+  $('deptNote').innerHTML='نقاط القسم = 70% من متوسط درجات معلميه + 30% من نسبة مشاركتهم'+(stLbl()?' • '+stLbl():'')+(my?'. قسمك: <b>'+esc(my)+'</b>':'');
+  $('deptList').innerHTML=D.map((d,i)=>`<li class="${d.dept===my?'me':''} ${i<3?['t1','t2','t3'][i]:''}"><span class="dr">${i<3?trophy(['gold','silver','bronze'][i]):'<span class="tn">'+(i+1)+'</span>'}</span><span class="dn"><b>${esc(d.dept)}</b><small>مشاركة ${d.parts} من ${d.teachers} • متوسط ${d.avg_pct}%</small><span class="dbar"><i style="width:${Math.round(d.points/mx*100)}%"></i></span></span><span class="dp l">${d.points}</span></li>`).join('');
+}
+function renderFacts(){
+  $('fcIc').innerHTML=ICONS.team;const F=H.facts||[];
+  const S={pending:['grey','بانتظار الموافقة'],approved:['ok','معتمدة'],rejected:['red','غير معتمدة']};
+  $('myFacts').innerHTML=F.map(f=>`<div class="myfact"><span>${esc(f.fact)}</span><span class="pill ${S[f.status][0]}">${f.used?'استُخدمت في مسابقة':S[f.status][1]}</span>${f.used?'':`<button class="sm" data-dfact="${f.id}" aria-label="حذف">حذف</button>`}</div>`).join('');
+  $('fFact').classList.toggle('hide',F.filter(f=>f.status!=='rejected').length>=3);
+}
+$('fFact').addEventListener('submit',async e=>{e.preventDefault();const v=$('factIn').value.trim();$('factErr').textContent='';if(!v)return;
+  try{const r=await call('submit_fun_fact',{p_fact:v});if(r.error)return $('factErr').textContent=r.error;$('factIn').value='';toast('شكراً! أُرسلت معلومتك للإدارة');loadHome()}catch(x){}});
+$('myFacts').addEventListener('click',async e=>{const b=e.target.closest('[data-dfact]');if(!b)return;
+  if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='تأكيد؟';return}
+  try{const r=await call('delete_fun_fact',{p_id:+b.dataset.dfact});if(r.error)return toast(r.error,true);loadHome()}catch(x){}});
 function secLabel(t){return t%60?t+' ثانية':t===60?'دقيقة':t===120?'دقيقتان':t/60+' دقائق'}
 function kindPill(c){const k=kindOf(c);return `<span class="kpill k-${c.kind||'mcq'}">${ICONS[k.i]}${k.n}</span>`}
 function compInfo(c){const k=kindOf(c);return c.kind==='memory'?`${c.q_count} أزواج • ${secLabel(c.time_limit)} للعبة كاملة`:`${c.q_count} ${k.unit} • ${secLabel(c.time_limit)} لكل ${k.unit}`}
@@ -193,6 +229,7 @@ async function leaderboard(id){modal('لوحة الشرف','<div class="spin"></
 async function review(id){modal('مراجعة إجاباتي','<div class="spin"></div>');try{const r=await call('my_review',{p_attempt:id});if(r.error)return $('mBody').textContent=r.error;
   const st=it=>it.ok?'<span class="pill ok">صحيحة</span>':it.choice==null?'<span class="pill red">'+(r.kind==='memory'?'لم تُكتشف':'انتهى الوقت')+'</span>':'<span class="pill red">خاطئة</span>';
   if(r.kind==='memory'){$('mBody').innerHTML=`<p class="muted small" style="margin-top:0">عدد المحاولات: ${r.moves}</p>`+r.items.map(it=>`<div class="qitem"><b>${esc(it.body)}</b> ↔ <b>${esc(it.options[0])}</b> ${st(it)}</div>`).join('');return}
+  if(r.kind==='order'){$('mBody').innerHTML=r.items.map((it,i)=>`<div class="qitem"><b>${i+1}. ${esc(it.body)}</b> ${st(it)}<ol class="ordok">${it.options.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>${it.text&&!it.ok?'<div class="small" style="color:var(--red)">ترتيبك: '+esc(it.text)+'</div>':''}</div>`).join('');return}
   if(r.kind==='scramble'){$('mBody').innerHTML=r.items.map((it,i)=>`<div class="qitem"><b>${i+1}. ${esc(it.body)}</b> ${st(it)}<div class="small" style="margin-top:6px">الكلمة: <b style="color:var(--ok)">${esc(it.options[0])}</b>${it.text&&!it.ok?' • كتبت: <span style="color:var(--red)">'+esc(it.text)+'</span>':''}</div></div>`).join('');return}
   $('mBody').innerHTML=r.items.map((it,i)=>`<div class="qitem"><b>${i+1}. ${esc(it.body)}</b> ${it.ok?'<span class="pill ok">صحيحة</span>':it.choice==null?'<span class="pill red">انتهى الوقت</span>':'<span class="pill red">خاطئة</span>'}<ol>${it.options.map((o,k)=>`<li class="${k===it.correct?'c':''}" style="${k===it.choice&&!it.ok?'color:var(--red);text-decoration:line-through':''}">${esc(o)}${k===it.correct?' ✔':''}</li>`).join('')}</ol></div>`).join('')}catch(x){$('mBody').textContent='تعذّر التحميل'}}
 
@@ -227,9 +264,9 @@ function forceNewPassword(){
 
 /* ===== حسابي ===== */
 $('bAcc').onclick=()=>{const u=H.user;
-  modal('حسابي',`<form id="fProf"><label for="pName">الاسم الثلاثي</label><input id="pName" maxlength="80" value="${esc(u.name)}"><label>رقم الجوال <span class="lock">(غير قابل للتعديل)</span></label><input class="locked" dir="ltr" disabled readonly tabindex="-1" value="${esc(u.login)}"><div class="two"><div><label for="pStage">المرحلة</label><select id="pStage">${['المتوسطة','الثانوية','المتوسطة والثانوية'].map(s=>`<option ${s===u.stage?'selected':''}>${s}</option>`).join('')}</select></div><div><label for="pSub">التخصص</label><input id="pSub" maxlength="60" value="${esc(u.subject)}"></div></div><p class="err" id="pErr"></p><button class="pri full">حفظ البيانات</button></form>
+  modal('حسابي',`<form id="fProf"><label for="pName">الاسم الثلاثي</label><input id="pName" maxlength="80" value="${esc(u.name)}"><label>رقم الجوال <span class="lock">(غير قابل للتعديل)</span></label><input class="locked" dir="ltr" disabled readonly tabindex="-1" value="${esc(u.login)}"><div class="two"><div><label for="pStage">المرحلة</label><select id="pStage">${['المتوسطة','الثانوية','المتوسطة والثانوية'].map(s=>`<option ${s===u.stage?'selected':''}>${s}</option>`).join('')}</select></div><div><label for="pSub">التخصص</label><input id="pSub" maxlength="60" value="${esc(u.subject)}"></div></div><label for="pDept">القسم (لتحدي الأقسام)</label><select id="pDept">${DEPTS.map(d=>`<option ${d===u.dept?'selected':''}>${d}</option>`).join('')}</select><p class="err" id="pErr"></p><button class="pri full">حفظ البيانات</button></form>
   <details style="margin-top:16px"><summary>تغيير كلمة المرور</summary><form id="fPw"><label for="wOld">كلمة المرور الحالية</label><input id="wOld" type="password" dir="ltr" placeholder="الحالية"><label for="wNew">الجديدة</label><input id="wNew" type="password" dir="ltr" placeholder="6 أحرف أو أرقام على الأقل"><p class="err" id="wErr"></p><button class="pri full">تغيير كلمة المرور</button></form></details>`);
-  $('fProf').onsubmit=async e=>{e.preventDefault();try{const r=await call('update_profile',{p_name:$('pName').value,p_stage:$('pStage').value,p_subject:$('pSub').value});if(r.error)return $('pErr').textContent=r.error;toast('تم حفظ بياناتك');closeModal();loadHome()}catch(x){}};
+  $('fProf').onsubmit=async e=>{e.preventDefault();try{const r=await call('update_profile',{p_name:$('pName').value,p_stage:$('pStage').value,p_subject:$('pSub').value,p_dept:$('pDept').value});if(r.error)return $('pErr').textContent=r.error;toast('تم حفظ بياناتك');closeModal();loadHome()}catch(x){}};
   $('fPw').onsubmit=async e=>{e.preventDefault();if($('wNew').value.length<6)return $('wErr').textContent='كلمة المرور الجديدة 6 أحرف على الأقل';try{const r=await call('change_password',{p_old:$('wOld').value,p_new:$('wNew').value});if(r.error)return $('wErr').textContent=r.error;toast('تم تغيير كلمة المرور');closeModal()}catch(x){}};
 };
 
@@ -244,6 +281,8 @@ function intro(){
     mcq:[`<li><b>لكل سؤال ${t}</b> تبدأ لحظة ظهوره.</li>`,'<li><b>العدّاد لا يتوقف ولا يُعاد:</b> تحديث الصفحة أو الخروج منها لا يعيد الوقت.</li>','<li><b>إجابتك نهائية بمجرد الضغط عليها،</b> ولا رجوع لسؤال سابق.</li>'],
     tf:[`<li><b>تظهر عبارة واحدة كل مرة،</b> ولك ${t} لتحكم عليها.</li>`,'<li><b>اضغط «صح» أو «خطأ»،</b> وإجابتك نهائية بمجرد الضغط.</li>','<li><b>السرعة مهمة:</b> العدّاد لا يتوقف ولا يُعاد عند تحديث الصفحة.</li>'],
     scramble:['<li><b>تظهر حروف كلمة مبعثرة</b> ومعها تلميح يساعدك.</li>','<li><b>اضغط الحروف بالترتيب الصحيح</b> لتكوين الكلمة، واضغط أي حرف في الكلمة لإعادته.</li>',`<li><b>لكل كلمة ${t}،</b> ثم اضغط «تأكيد الكلمة». الإجابة نهائية بعد التأكيد.</li>`],
+    guess:['<li><b>تظهر معلومة طريفة شاركها أحد زملائك،</b> وأمامك أربعة أسماء.</li>',`<li><b>خمّن صاحب المعلومة</b> خلال ${t}، وإجابتك نهائية بمجرد الضغط.</li>`,'<li><b>لن تظهر لك معلومتك أنت</b> إن كنت قد شاركت بواحدة.</li>'],
+    order:['<li><b>تظهر مهمة وخطواتها مبعثرة.</b></li>','<li><b>اضغط الخطوات بالترتيب الصحيح</b> من الأولى إلى الأخيرة، واضغط أي خطوة مرقّمة لإلغائها.</li>',`<li><b>لكل مهمة ${t}،</b> ثم اضغط «تأكيد الترتيب». تُحسب الإجابة صحيحة إذا كان الترتيب كله صحيحاً.</li>`],
     memory:['<li><b>أمامك بطاقات مقلوبة،</b> لكل بطاقة بطاقة تطابقها (مصطلح ومعناه).</li>','<li><b>اقلب بطاقتين في كل محاولة:</b> إن تطابقتا بقيتا مكشوفتين، وإلا انقلبتا من جديد فتذكّر مكانهما.</li>',`<li><b>لديك ${t} للعبة كاملة،</b> والعدّاد لا يتوقف ولا يُعاد عند تحديث الصفحة.</li>`]};
   const GR=kk==='memory'?'<li><b>الترتيب</b> بعدد الأزواج المكتشفة، وعند التساوي يتقدّم الأسبق في إنهاء اللعبة.</li>':'<li><b>الترتيب</b> بعدد الإجابات الصحيحة، وعند التساوي يتقدّم الأسبق في إنهاء جميع الأسئلة.</li>';
   $('iGuide').innerHTML=G0+GK[kk].join('')+G9+GR;$('iErr').textContent='';
@@ -268,16 +307,18 @@ async function next(tries=0){
 }
 function render(){
   busy=false;const kk=q.kind||'mcq';
-  $('opts').classList.toggle('hide',kk==='scramble'||kk==='memory');$('opts').classList.toggle('tf',kk==='tf');
+  $('opts').classList.toggle('hide',kk==='scramble'||kk==='memory'||kk==='order');$('opts').classList.toggle('tf',kk==='tf');$('ord').classList.toggle('hide',kk!=='order');
   $('scr').classList.toggle('hide',kk!=='scramble');$('mem').classList.toggle('hide',kk!=='memory');
   $('vQuiz').dataset.kind=kk;$('score').textContent=q.score;
   if(kk==='memory')renderMem();
   else{
-    const u=kindOf(q).unit==='سؤال'?'السؤال':kindOf(q).unit==='عبارة'?'العبارة':'الكلمة';
+    const u={سؤال:'السؤال',عبارة:'العبارة',كلمة:'الكلمة',مهمة:'المهمة'}[kindOf(q).unit]||'السؤال';
     $('qn').textContent=u+' '+(q.index+1)+' من '+q.total;
     $('prog').style.width=(q.index/q.total*100)+'%';
-    $('qt').textContent=kk==='scramble'?'التلميح: '+q.body:q.body;
+    if(kk==='guess')$('qt').innerHTML='<small class="qlab">من صاحب هذه المعلومة؟</small>«'+esc(q.body)+'»';
+    else $('qt').textContent=kk==='scramble'?'التلميح: '+q.body:q.body;
     if(kk==='scramble')renderScr();
+    else if(kk==='order')renderOrd();
     else if(kk==='tf')$('opts').innerHTML='<button class="opt tfb t" data-o="0"><span class="k">✔</span><span>صح</span></button><button class="opt tfb f" data-o="1"><span class="k">✘</span><span>خطأ</span></button>';
     else $('opts').innerHTML=shuffle([0,1,2,3]).map((o,i)=>`<button class="opt" data-o="${o}"><span class="k">${LET[i]}</span><span>${esc(q.options[o])}</span></button>`).join('');
   }
@@ -305,6 +346,25 @@ $('bWord').onclick=async()=>{
     $('reveal').className='reveal '+(r.is_correct?'ok':'bad');$('reveal').textContent=r.is_correct?'أحسنت! إجابة صحيحة':'الكلمة الصحيحة: '+r.word;
     r.is_correct?Sound.right():Sound.wrong();$('score').textContent=r.score;
     setTimeout(()=>{$('slots').classList.remove('right','wrong');next()},r.is_correct?1300:2200);
+  }catch(err){if(err.message!=='auth'){$('qErr').textContent='تعذّر إرسال الإجابة، جارٍ المحاولة…';setTimeout(()=>next(),1500)}}
+};
+/* --- رتّب الخطوات --- */
+let oPick=[];
+function renderOrd(){oPick=[];$('ordRev').innerHTML='';$('ordRev').className='reveal';$('steps').className='steps';drawOrd()}
+function drawOrd(){const S=q.steps||[];
+  $('steps').innerHTML=S.map((t,i)=>{const n=oPick.indexOf(i);return `<button class="step ${n>=0?'on':''}" data-st="${i}" ${busy?'disabled':''}><span class="sn">${n>=0?n+1:''}</span><span class="stt">${esc(t)}</span></button>`}).join('');
+  $('bOrd').disabled=busy||oPick.length!==S.length;$('bOrdClr').disabled=busy||!oPick.length}
+$('steps').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b||busy)return;Sound.unlock();const i=+b.dataset.st,n=oPick.indexOf(i);if(n>=0)oPick.splice(n,1);else oPick.push(i);drawOrd()});
+$('bOrdClr').onclick=()=>{if(busy)return;oPick=[];drawOrd()};
+$('bOrd').onclick=async()=>{
+  if(busy||oPick.length!==(q.steps||[]).length)return;busy=true;stop();drawOrd();
+  try{const r=await call('submit_order',{p_attempt:cur.my.id,p_question:q.id,p_steps:oPick.map(i=>q.steps[i])});
+    if(r.error){next();return}
+    $('steps').classList.add(r.is_correct?'right':'wrong');
+    $('ordRev').className='reveal '+(r.is_correct?'ok':'bad');
+    $('ordRev').innerHTML=r.is_correct?'أحسنت! الترتيب صحيح':'الترتيب الصحيح:<ol class="ordok">'+r.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';
+    r.is_correct?Sound.right():Sound.wrong();$('score').textContent=r.score;
+    setTimeout(()=>next(),r.is_correct?1300:3200);
   }catch(err){if(err.message!=='auth'){$('qErr').textContent='تعذّر إرسال الإجابة، جارٍ المحاولة…';setTimeout(()=>next(),1500)}}
 };
 /* --- اختبر ذاكرتك --- */
@@ -336,7 +396,7 @@ function tick(){
   const left=Math.max(0,deadline-performance.now());
   $('sec').textContent=Math.ceil(left/1000);$('arc').style.strokeDashoffset=326.7*(1-left/limitMs);$('ring').classList.toggle('warn',left<=10000);
   if(left<=0&&!busy){busy=true;stop();for(const b of $('opts').children)b.disabled=true;
-    const kk=q.kind||'mcq';if(kk==='scramble'){drawScr();$('reveal').className='reveal bad';$('reveal').textContent='انتهى الوقت'}
+    const kk=q.kind||'mcq';if(kk==='order'){drawOrd();$('ordRev').className='reveal bad';$('ordRev').textContent='انتهى الوقت'}if(kk==='scramble'){drawScr();$('reveal').className='reveal bad';$('reveal').textContent='انتهى الوقت'}
     $('qErr').textContent=kk==='memory'?'انتهى وقت اللعبة':'انتهى الوقت';Sound.wrong();setTimeout(()=>next(),kk==='memory'?2500:1200)}
 }
 function stop(){if(timer){clearInterval(timer);timer=null}}

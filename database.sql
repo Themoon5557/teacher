@@ -944,3 +944,6 @@ end $$;
 
 -- v11: _peer/_srank الترتيب داخل مرحلة المعلم (معلم المرحلتين يُحسب ضمن كل مرحلة ويرى الجميع)
 -- teacher_home/comp_leaderboard/teacher_leaderboards/next_question تعرض ترتيب المرحلة؛ admin_stage_board(token, stage) أول 10 والفائزون بالألقاب
+
+-- v12: أنواع guess (خمّن المعلم) وorder (رتّب الخطوات)؛ جدول fun_facts؛ users.dept و_dept_guess و_dept_board (تحدي الأقسام: 70% متوسط + 30% مشاركة)
+-- دوال: submit_fun_fact, delete_fun_fact, admin_fun_facts, admin_fact_status, admin_generate_guess, submit_order, admin_set_dept؛ start_attempt يستبعد معلومة المعلم نفسه
