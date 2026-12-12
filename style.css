@@ -836,3 +836,6 @@ html{scroll-behavior:smooth}
 .opt.show-right{animation:showRight .6s ease 2}
 @keyframes showRight{50%{box-shadow:0 0 0 5px rgba(17,128,74,.18)}}
 .opt.pick.wrong,.opt.wrong{border-color:var(--red)!important}
+/* ===== v23: لوحة الصدارة للتحدي الجاري ===== */
+.topsel{margin:-4px 0 8px}.topsel select{width:100%;min-height:38px;font-size:14px}
+.top-ttl{margin:0 0 8px;line-height:1.5}

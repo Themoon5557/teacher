@@ -16,7 +16,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261212130220">
+<link rel="stylesheet" href="style.css?v=20261212130902">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body class="wide">
@@ -55,7 +55,7 @@
     <div class="kpis" id="kpis"></div>
     <div class="grid g21">
       <div class="card"><h2>النشاط في آخر 14 يوماً</h2><div id="chDaily"></div></div>
-      <div class="card topcard"><div class="card-h"><h2>لوحة الصدارة</h2><span class="pill gold" id="topTag">أول 10</span></div><div id="tTop"></div></div>
+      <div class="card topcard"><div class="card-h"><h2>لوحة الصدارة</h2><span class="pill gold" id="topTag">أول 10</span></div><div class="topsel"><select id="topComp" aria-label="التحدي المعروض"></select></div><div id="tTop"></div></div>
     </div>
     <div class="card" style="margin-top:18px"><div class="card-h"><h2>الفائزون بالألقاب</h2><span class="pill gold" id="winTag"></span></div><p class="muted small" style="margin:0 0 10px">أصحاب المراكز الثلاثة الأولى وأصحاب العلامة الكاملة في كل مسابقة، حسب المرحلة المختارة.</p><div class="wins" id="tWins"></div></div>
     <div class="card" style="margin-top:18px"><div class="card-h"><h2>تحدي الأقسام</h2><span class="pill gold" id="deptTag"></span></div><p class="muted small" style="margin:0 0 10px">نقاط القسم = 70% من متوسط درجات معلميه + 30% من نسبة مشاركتهم، في المسابقات المفتوحة والمنتهية. يمكنك تعديل قسم أي معلم من صفحة «المعلمون».</p><ol class="deptl" id="tDepts"></ol></div>
@@ -142,7 +142,7 @@
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261212130220"></script>
+<script src="app.js?v=20261212130902"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -167,7 +167,7 @@ async function call(fn,args){const r=await rpc(fn,{p_token:S.token,...args});if(
   const qc=+new URLSearchParams(location.search).get('comp');
   try{await loadDash();if(qc){history.replaceState(null,'','admin.html');await openComp(qc);ctab='res';renderCTab()}else{show('vDash');renderDash()}}catch(e){if(e.message!=='auth')$('vLoad').innerHTML='<div class="card center"><p>تعذّر الاتصال بالخادم.</p><button class="pri" onclick="location.reload()">إعادة المحاولة</button></div>'}
 })();
-async function loadDash(){O=await call('admin_overview',{});SB=null;
+async function loadDash(){O=await call('admin_overview',{});SB=null;TOPD=null;
   O.competitions.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at)||a.id-b.id).forEach((c,i)=>c.no=i+1);if(!$('vDash').classList.contains('hide'))renderDash();loadReqs()}
 /* ====== طلبات استعادة كلمة المرور ====== */
 let REQ=[];
@@ -233,13 +233,26 @@ function kpill(c){const k=kindOf(c);return `<span class="kpill k-${c.kind||'mcq'
 let ST='الكل',SB=null;
 async function loadBoard(){try{SB=await call('admin_stage_board',{p_stage:ST})}catch(e){return}renderBoard()}
 document.getElementById('stSeg').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;ST=b.dataset.st;document.querySelectorAll('#stSeg button').forEach(x=>x.classList.toggle('on',x===b));$('tTop').innerHTML=$('tWins').innerHTML='<div class="spin"></div>';loadBoard()});
+/* لوحة الصدارة: للتحدي الجاري (المفتوح)، أو آخر تحدٍّ فيه مشاركات */
+let TOPC=null,TOPD=null;
+function curComp(){const L=O.competitions;return (L.filter(c=>c.available).pop()||L.filter(c=>c.status==='open').pop()||L.filter(c=>c.done>0).pop()||L[L.length-1]||{}).id}
+async function renderTop(){
+  const L=O.competitions.filter(c=>c.status!=='draft'||c.id===TOPC);
+  if(TOPC==null||!O.competitions.some(c=>c.id===TOPC))TOPC=curComp();
+  $('topComp').innerHTML=L.map(c=>`<option value="${c.id}" ${c.id===TOPC?'selected':''}>${c.available?'🟢 ':''}${esc(c.title)}${c.available?' (الجاري)':c.status==='closed'?' (منتهٍ)':''}</option>`).join('');
+  if(!TOPC){$('tTop').innerHTML='<div class="empty">لا توجد تحديات بعد.</div>';return}
+  const key=TOPC+'|'+ST;if(!TOPD||TOPD.key!==key){$('tTop').innerHTML='<div class="spin"></div>';try{TOPD=await call('admin_comp_top',{p_comp:TOPC,p_stage:ST});TOPD.key=key}catch(e){return}}
+  const c=O.competitions.find(x=>x.id===TOPC)||{},top=TOPD.rows,lbl=ST==='الكل'?'كل المراحل':ST;
+  $('topTag').textContent=(c.available?'الجاري • ':'')+'أول 10 • '+lbl;
+  $('tTop').innerHTML=`<p class="top-ttl">${c.no?'<span class="cno sm">'+c.no+'</span> ':''}<b>${esc(c.title||'')}</b><span class="muted small"> • ${TOPD.participants} مشارك</span></p>`+(top.length?'<ol class="toplist">'+top.map(x=>`<li class="${x.rank<=3?['t1','t2','t3'][x.rank-1]:''}"><span class="tr-ic">${x.rank<=3?trophy(['gold','silver','bronze'][x.rank-1]):'<span class="tn">'+x.rank+'</span>'}</span><span class="tw"><b>${esc(x.name)}</b><small>${esc(x.subject||'')}${x.stage?' • '+esc(x.stage):''}</small></span><span class="ts"><b><bdi dir="ltr">${x.score} / ${x.total}</bdi></b><small>${fmtTime(x.total_ms)}</small></span><span class="tp">${x.pct}%</span></li>`).join('')+'</ol>':'<div class="empty"><img src="emblem.png" alt="">'+(c.status==='draft'?'التحدي مسودة ولم يُفتح بعد.':'لا توجد مشاركات مكتملة في هذا التحدي بعد.')+'</div>');
+}
+document.getElementById('topComp').addEventListener('change',e=>{TOPC=+e.target.value;renderTop()});
 function renderBoard(){
   if(!SB||SB.stage!==ST){loadBoard();return}
   const lbl=ST==='الكل'?'كل المراحل':'المرحلة '+ST;
   $('stNote').textContent=SB.teachers+' معلم في '+lbl+(ST==='الكل'?'':' (يُحسب معلمو المرحلتين ضمنها)');
   $('topTag').textContent='أول 10 • '+lbl;$('winTag').textContent=lbl;
-  const top=SB.top;
-  $('tTop').innerHTML=top.length?'<ol class="toplist">'+top.map((x,k)=>`<li class="${k<3?['t1','t2','t3'][k]:''}"><span class="tr-ic">${k<3?trophy(['gold','silver','bronze'][k]):'<span class="tn">'+(k+1)+'</span>'}</span><span class="tw"><b>${esc(x.name)}</b><small>${esc(x.subject||'')}${x.stage?' • '+esc(x.stage):''}</small></span><span class="ts"><b>${x.correct}</b><small>إجابة صحيحة</small></span><span class="tp">${x.avg_pct}%</span></li>`).join('')+'</ol>':'<div class="empty"><img src="emblem.png" alt="">لا توجد مشاركات مكتملة في '+lbl+' بعد.</div>';
+  renderTop();
   const D=(SB.depts||[]).filter(d=>d.teachers>0),mx=Math.max(1,...D.map(d=>d.points));$('deptTag').textContent=lbl;
   $('tDepts').innerHTML=D.length?D.map((d,i)=>`<li class="${i<3&&d.done?['t1','t2','t3'][i]:''}"><span class="dr">${i<3&&d.done?trophy(['gold','silver','bronze'][i]):'<span class="tn">'+(i+1)+'</span>'}</span><span class="dn"><b>${esc(d.dept)}</b><small>${d.teachers} معلم • شارك ${d.parts} (${d.part_pct}%) • متوسط الدرجات ${d.avg_pct}%</small><span class="dbar"><i style="width:${Math.round(d.points/mx*100)}%"></i></span></span><span class="dp l">${d.points}</span></li>`).join(''):'<div class="empty">لا يوجد معلمون في '+lbl+'.</div>';
   const T=['بطل التحدي','المركز الثاني','المركز الثالث'],col=['gold','silver','bronze'];
