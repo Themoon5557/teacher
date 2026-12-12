@@ -720,3 +720,26 @@ h1 .cno,h2 .cno{font-size:14px;margin-inline-end:6px}
 .lg-played{display:inline-block;width:12px;height:12px;border-radius:3px;background:#f3d98a;border:2px solid #d9a92f;vertical-align:middle}
 tr.played td{background:#fff8e3}
 .qexp{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--pri-bg);font-size:14px;line-height:1.6}
+/* ===== v14: بطاقة التحدي القادم ===== */
+.noopen.soon{position:relative;overflow:hidden;display:block;padding:22px 20px 16px;border:0;border-radius:20px;color:#fff;
+  background:radial-gradient(120% 140% at 100% 0%,#4f9a45 0%,#2f6b35 45%,#1d4a24 100%);box-shadow:0 14px 34px rgba(29,74,36,.28)}
+.soon-bg{position:absolute;inset:0;pointer-events:none}
+.soon-bg i{position:absolute;width:8px;height:8px;border-radius:50%;background:#f3d98a;opacity:.7;animation:soonFloat 6s ease-in-out infinite}
+.soon-bg i:nth-child(1){top:18%;left:8%}.soon-bg i:nth-child(2){top:70%;left:18%;width:5px;height:5px;animation-delay:-2s}
+.soon-bg i:nth-child(3){top:30%;left:38%;width:4px;height:4px;animation-delay:-4s}.soon-bg i:nth-child(4){top:80%;left:55%;animation-delay:-1s}
+.soon-bg i:nth-child(5){top:12%;left:70%;width:6px;height:6px;animation-delay:-3s}
+@keyframes soonFloat{50%{transform:translateY(-10px);opacity:.25}}
+.soon-main{position:relative;display:flex;gap:16px;align-items:center}
+.soon-ic{flex:none;width:76px;height:76px;border-radius:22px;background:rgba(255,255,255,.14);display:grid;place-items:center;animation:soonBob 2.4s ease-in-out infinite}
+.soon-ic svg{width:54px;height:54px}
+@keyframes soonBob{50%{transform:translateY(-6px) rotate(-4deg)}}
+.soon-t{flex:1;min-width:0}
+.soon-badge{display:inline-block;background:#c99a2e;color:#fff;font:800 15px "Readex Pro",sans-serif;padding:3px 16px;border-radius:99px;box-shadow:0 0 0 0 rgba(243,217,138,.7);animation:soonPulse 1.8s infinite}
+@keyframes soonPulse{70%{box-shadow:0 0 0 12px rgba(243,217,138,0)}100%{box-shadow:0 0 0 0 rgba(243,217,138,0)}}
+.soon-t h2{margin:8px 0 4px;font:800 clamp(21px,5vw,28px) "Readex Pro",sans-serif;color:#fff}
+.soon-t p{margin:0;opacity:.92;line-height:1.7}
+.soon-tips{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.soon-tips li{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:99px;padding:2px 12px;font-size:13.5px}
+.noopen.soon .support{position:relative;margin-top:14px;background:rgba(255,255,255,.95);border:0;color:var(--ink)}
+@media(max-width:480px){.soon-main{align-items:flex-start}.soon-ic{width:60px;height:60px;border-radius:18px}.soon-ic svg{width:42px;height:42px}}
+@media(prefers-reduced-motion:reduce){.soon-bg i,.soon-ic,.soon-badge{animation:none}}
