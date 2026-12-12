@@ -15,7 +15,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261212121420">
+<link rel="stylesheet" href="style.css?v=20261212121711">
 </head>
 <body>
 <div class="pvbar hide" id="pvBar"><b>وضع المعاينة</b><span>تجرّب المسابقة كما يراها المعلم، ولا تدخل نتيجتك في ترتيب المعلمين</span><a href="admin.html" id="pvBack">العودة إلى الإدارة</a></div>
@@ -140,6 +140,7 @@
       <p class="muted" style="margin:0" id="dRankTxt"></p>
       <div class="big" id="dScore" dir="ltr"></div>
       <p class="muted" id="dTime" style="margin:4px 0 12px"></p>
+      <div id="dMarks"></div>
       <div class="badges" id="dBadges"></div>
       <span class="pill gold" id="dMsg" style="font-size:15px;padding:6px 16px"></span>
       <div class="qicon done-ic" id="dIcon" aria-hidden="true"></div>
@@ -148,11 +149,11 @@
     </div>
   </section>
 </main>
-<footer class="ft">© مجموعة المشكاة التعليمية — تعليم… وأكثر<span class="by" dir="ltr">By: MOHAMED ELKHOULI</span><span class="ft-c"><a class="ft-wa" href="https://wa.me/966594959948" target="_blank" rel="noopener" aria-label="تواصل عبر واتساب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="#25d366"/><path d="M9.2 7.6c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.8 4.4 3.8 2.2.9 2.6.7 3.1.6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3l-1.7-.8c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.3-.1-1.1-.4-2-1.3-.8-.7-1.3-1.5-1.4-1.8-.2-.3 0-.4.1-.5l.4-.5.3-.5v-.5z" fill="#fff"/></svg>واتساب</a><i class="ft-sep" aria-hidden="true"></i><a class="ft-ph" href="tel:0594959948" dir="ltr">0594959948</a></span></footer>
+<footer class="ft" id="pageFoot">© مجموعة المشكاة التعليمية — تعليم… وأكثر<span class="by" dir="ltr">By: MOHAMED ELKHOULI</span><span class="ft-c"><a class="ft-wa" href="https://wa.me/966594959948" target="_blank" rel="noopener" aria-label="تواصل عبر واتساب"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="#25d366"/><path d="M9.2 7.6c-.2-.4-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.1s.9 2.4 1 2.6c.1.2 1.8 2.8 4.4 3.8 2.2.9 2.6.7 3.1.6.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3l-1.7-.8c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.3-.1-1.1-.4-2-1.3-.8-.7-1.3-1.5-1.4-1.8-.2-.3 0-.4.1-.5l.4-.5.3-.5v-.5z" fill="#fff"/></svg>واتساب</a><i class="ft-sep" aria-hidden="true"></i><a class="ft-ph" href="tel:0594959948" dir="ltr">0594959948</a></span></footer>
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261212121420"></script>
+<script src="app.js?v=20261212121711"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -204,8 +205,7 @@ async function loadHome(){
     <div class="soon-main"><span class="soon-ic">${ICONS.rocket}</span>
       <div class="soon-t"><span class="soon-badge">قريباً</span><h2>التحدي القادم في الطريق!</h2>
         <p>استعد يا ${esc((H.user.name||'').split(' ')[0])}، فالمنافسة القادمة أقوى وأمتع، والصدارة تنتظر المتميزين.</p>
-        <ul class="soon-tips"><li>جهّز تركيزك</li><li>ترقّب الإعلان</li><li>كن من أوائل المشاركين</li></ul></div></div>
-    ${supportHTML()}`;
+        <ul class="soon-tips"><li>جهّز تركيزك</li><li>ترقّب الإعلان</li><li>كن من أوائل المشاركين</li><li><a href="#pageFoot" class="soon-sup">للتواصل والدعم ⬇ أسفل الصفحة</a></li></ul></div></div>`;
   $('comps').innerHTML=H.competitions.map(card).join('')||'<div class="card empty" style="grid-column:1/-1"><img src="emblem.png" alt="">لا توجد مسابقات متاحة لك الآن. ترقّب التحديات القادمة.</div>';
   loadBoards();fitTitles();$('upd').textContent='يتحدّث ترتيبك تلقائياً • آخر تحديث '+new Date().toLocaleTimeString('ar-SA-u-ca-gregory',{hour:'2-digit',minute:'2-digit'});
 }
@@ -406,8 +406,9 @@ $('bWord').onclick=async()=>{
   const w=picked.map(i=>q.letters[i]).join('');
   try{const r=await call('submit_word',{p_attempt:cur.my.id,p_question:q.id,p_word:w});
     if(r.error){next();return}
-    $('slots').classList.add('saved');$('reveal').className='reveal saved';$('reveal').textContent='✓ تم حفظ إجابتك';Sound.saved();
-    setTimeout(()=>{$('slots').classList.remove('saved');next()},900);
+    $('slots').classList.add(r.is_correct?'right':'wrong');$('reveal').className='reveal '+(r.is_correct?'ok':'bad');$('reveal').textContent=r.is_correct?'✓ إجابة صحيحة':'✗ إجابة خاطئة';
+    r.is_correct?Sound.right():Sound.wrong();$('score').textContent=r.score;
+    setTimeout(()=>{$('slots').classList.remove('right','wrong');next()},1200);
   }catch(err){if(err.message!=='auth'){$('qErr').textContent='تعذّر إرسال الإجابة، جارٍ المحاولة…';setTimeout(()=>next(),1500)}}
 };
 /* --- رتّب الخطوات --- */
@@ -422,8 +423,8 @@ $('bOrd').onclick=async()=>{
   if(busy||oPick.length!==(q.steps||[]).length)return;busy=true;stop();drawOrd();
   try{const r=await call('submit_order',{p_attempt:cur.my.id,p_question:q.id,p_steps:oPick.map(i=>q.steps[i])});
     if(r.error){next();return}
-    $('steps').classList.add('saved');$('ordRev').className='reveal saved';$('ordRev').textContent='✓ تم حفظ ترتيبك';Sound.saved();
-    setTimeout(()=>next(),900);
+    $('steps').classList.add(r.is_correct?'right':'wrong');$('ordRev').className='reveal '+(r.is_correct?'ok':'bad');$('ordRev').textContent=r.is_correct?'✓ ترتيب صحيح':'✗ ترتيب خاطئ';
+    r.is_correct?Sound.right():Sound.wrong();$('score').textContent=r.score;setTimeout(()=>next(),1200);
   }catch(err){if(err.message!=='auth'){$('qErr').textContent='تعذّر إرسال الإجابة، جارٍ المحاولة…';setTimeout(()=>next(),1500)}}
 };
 /* --- اختبر ذاكرتك --- */
@@ -466,18 +467,22 @@ $('opts').addEventListener('click',async e=>{
   busy=true;stop();Sound.unlock();const c=+b.dataset.o;for(const x of $('opts').children)x.disabled=true;b.classList.add('pick');
   try{const r=await call('submit_answer',{p_attempt:cur.my.id,p_question:q.id,p_choice:c});
     if(r.error){next();return}
-    b.classList.add('saved');$('qErr').innerHTML='<span class="saved-msg">✓ تم حفظ إجابتك</span>';Sound.saved();
-    setTimeout(()=>next(),800);
+    b.classList.add(r.is_correct?'right':'wrong');$('qErr').innerHTML=r.is_correct?'<span class="fb-ok">✓ إجابة صحيحة</span>':'<span class="fb-no">✗ إجابة خاطئة</span>';
+    r.is_correct?Sound.right():Sound.wrong();$('score').textContent=r.score;setTimeout(()=>next(),1100);
   }catch(err){if(err.message!=='auth'){$('qErr').textContent='تعذّر إرسال الإجابة، جارٍ المحاولة…';setTimeout(()=>next(),1500)}}
 });
+function marksHTML(r){const M=r.marks||[];if(!M.length||r.kind==='memory')return '';
+  const ok=M.filter(Boolean).length;
+  return `<div class="marks-h"><span class="fb-ok">✓ ${ok} صحيحة</span><span class="fb-no">✗ ${M.length-ok} خاطئة</span></div><div class="marks">${M.map((m,i)=>`<span class="mk ${m?'y':'n'}" title="السؤال ${i+1}">${i+1}<i>${m?'✓':'✗'}</i></span>`).join('')}</div><p class="muted small" style="margin:6px 0 0">تظهر الأسئلة والإجابات الصحيحة للجميع بعد انتهاء التحدي.</p>`}
 async function finish(r){
   stop();lastDone=r.competition_id;show('vDone');
   const p=r.total?r.score/r.total:0;
   if(PV){$('dRank').textContent='✓';$('dRank').className='medal';$('dBadges').innerHTML='';$('dRankTxt').textContent='انتهت المعاينة، وحُفظت نتيجتها في نتائج المسابقة بعلامة «معاينة»';
     $('dScore').textContent=r.score+' / '+r.total;$('dTime').textContent='الوقت الكلي '+fmtTime(r.total_ms);$('dMsg').textContent='راجع تفاصيل إجاباتك في صفحة النتائج';
-    $('bHome').textContent='عرض النتائج في الإدارة';$('bDLb').classList.add('hide');$('dIcon').innerHTML=ICONS.target;$('dQuote').textContent='';return}
+    $('dMarks').innerHTML=marksHTML(r);$('bHome').textContent='عرض النتائج في الإدارة';$('bDLb').classList.add('hide');$('dIcon').innerHTML=ICONS.target;$('dQuote').textContent='';return}
   await loadHome().catch(()=>{});
   const c=H&&H.competitions.find(x=>x.id===r.competition_id),n=c?c.participants:null;
+  $('dMarks').innerHTML=marksHTML(r);
   $('dRank').textContent=r.rank||'—';$('dRank').className='medal '+rankClass(r.rank);$('dBadges').innerHTML=achievements(r);$('dRankTxt').textContent='ترتيبك الحالي'+(n?' من '+n+' '+(n===1?'مشارك':'مشاركين'):'');
   $('dScore').textContent=r.score+' / '+r.total;$('dTime').textContent=r.kind==='memory'?'اكتشفت '+r.score+' من '+r.total+' أزواج • '+r.moves+' محاولة • '+fmtTime(r.total_ms):'الوقت الكلي '+fmtTime(r.total_ms);
   $('dMsg').textContent=p>=.9?'أداء متميز، أحسنت!':p>=.75?'أداء رائع':p>=.5?'أداء جيد، واصل التقدّم':'شكراً لمشاركتك';
