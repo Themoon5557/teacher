@@ -16,7 +16,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261212113847">
+<link rel="stylesheet" href="style.css?v=20261212114142">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body class="wide">
@@ -50,6 +50,7 @@
   <section id="vDash" class="hide fade">
     <div class="row no-print" style="margin-bottom:14px"><h2 class="sp">نظرة عامة</h2><button id="bDashXl" class="pri">تقرير Excel شامل</button><button id="bDashPr">طباعة</button><button id="bDashRf">تحديث</button></div>
     <div class="card alert-card hide no-print" id="reqCard" style="margin-bottom:18px"><div class="card-h"><h2>إشعارات كلمات المرور</h2><span class="pill red" id="reqN"></span></div><div id="reqList"></div></div>
+    <div class="card no-print" id="fbCard" style="margin-bottom:18px"><div class="card-h"><h2>أفكار المعلمين وملاحظاتهم</h2><span class="pill gold" id="fbN"></span></div><p class="muted small" style="margin-top:0">يرسلها المعلمون من أسفل صفحتهم. اكتب رداً إن أردت فيظهر للمعلم في صفحته، أو اضغط «تمت القراءة».</p><div class="row" style="margin-bottom:10px"><button class="sm on" data-fbf="new">الجديدة</button><button class="sm" data-fbf="idea">الأفكار</button><button class="sm" data-fbf="note">الملاحظات</button><button class="sm" data-fbf="all">الكل</button></div><div class="fbadm" id="fbList"></div></div>
     <div class="stagebar"><span class="sb-l">المرحلة في لوحة الصدارة والألقاب:</span><div class="seg" id="stSeg" role="tablist"><button data-st="الكل" class="on">كل المراحل</button><button data-st="المتوسطة">المتوسطة</button><button data-st="الثانوية">الثانوية</button></div><span class="muted small" id="stNote"></span></div>
     <div class="kpis" id="kpis"></div>
     <div class="grid g21">
@@ -141,7 +142,7 @@
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261212113847"></script>
+<script src="app.js?v=20261212114142"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -196,7 +197,17 @@ function donut(list){const tot=list.reduce((s,x)=>s+x.v,0);if(!tot)return '<p cl
 function daily(d){const m=Math.max(1,...d.map(x=>Math.max(x.signups,x.done)));
   return `<div class="cols">${d.map(x=>`<div class="c" title="${x.d}: ${x.signups} تسجيل، ${x.done} مشاركة"><div style="display:flex;gap:2px;align-items:flex-end;height:100%;width:100%;justify-content:center"><i style="height:${x.done/m*100}%"></i><i class="s" style="height:${x.signups/m*100}%"></i></div></div>`).join('')}</div><div class="xl">${d.map((x,i)=>`<span>${i%2?'':x.d.slice(8)+'/'+x.d.slice(5,7)}</span>`).join('')}</div><div class="legend"><span><i></i>مشاركات مكتملة</span><span><i class="s"></i>حسابات جديدة</span></div>`}
 
-function renderDash(){
+let FB=[],fbF='new';
+async function loadFb(){try{FB=await call('admin_feedback',{})}catch(e){return}renderFbA()}
+function renderFbA(){const n=FB.filter(f=>f.status==='new').length;$('fbN').textContent=n?n+' جديدة':FB.length+' رسالة';
+  const L=FB.filter(f=>fbF==='all'||(fbF==='new'?f.status==='new':f.kind===fbF));
+  $('fbList').innerHTML=L.length?L.map(f=>`<div class="fba ${f.status==='new'?'new':''}"><div class="row" style="gap:6px;align-items:center"><span class="pill ${f.kind==='idea'?'gold':''}">${f.kind==='idea'?'💡 فكرة':'📝 ملاحظة'}</span><span class="who">${esc(f.name)}</span><span class="muted small">${esc(f.subject||'')} • ${esc(f.stage||'')} • ${esc(fmtDateTime(f.created_at))}</span>${f.status==='new'?'<span class="pill red">جديدة</span>':''}</div><p>${esc(f.body)}</p>${f.reply?`<div class="qexp"><b>ردك:</b> ${esc(f.reply)}</div>`:''}<div class="rep"><input data-fbr="${f.id}" maxlength="600" placeholder="${f.reply?'تعديل الرد':'اكتب رداً يظهر للمعلم (اختياري)'}"><button class="sm pri" data-fbs="${f.id}">إرسال الرد</button>${f.status==='new'?`<button class="sm" data-fbread="${f.id}">تمت القراءة</button>`:''}</div></div>`).join(''):'<div class="empty">'+(fbF==='new'?'لا توجد رسائل جديدة.':'لا توجد رسائل بعد.')+'</div>'}
+document.getElementById('fbCard').addEventListener('click',async e=>{
+  const f=e.target.closest('[data-fbf]');if(f){fbF=f.dataset.fbf;document.querySelectorAll('[data-fbf]').forEach(x=>x.classList.toggle('on',x===f));renderFbA();return}
+  const b=e.target.closest('[data-fbs],[data-fbread]');if(!b)return;const id=+(b.dataset.fbs||b.dataset.fbread);
+  const rep=b.dataset.fbs?(document.querySelector(`[data-fbr="${id}"]`).value.trim()):'';if(b.dataset.fbs&&!rep)return toast('اكتب الرد أولاً',true);
+  b.disabled=true;try{const r=await call('admin_feedback_update',{p_id:id,p_reply:rep||null});if(r.error)return toast(r.error,true);toast(rep?'أُرسل الرد للمعلم':'تم');await loadFb()}catch(x){b.disabled=false}});
+function renderDash(){loadFb();
   if(!O)return;const k=O.kpi;
   $('kpis').innerHTML=[[k.teachers,'معلم مسجّل',''],[k.active_teachers,'معلم شارك فعلياً',''],[k.competitions,'مسابقة ('+k.open+' مفتوحة)','gold'],[k.done,'مشاركة مكتملة',''],[k.in_progress,'قيد الإجابة الآن','red'],[k.avg_pct!=null?k.avg_pct+'%':'—','متوسط الدرجات','gold'],[k.avg_ms?fmtTime(k.avg_ms):'—','متوسط وقت المسابقة',''],[k.questions,'سؤال في البنك','']].map(x=>`<div class="kpi ${x[2]}"><b class="num">${x[0]}</b><span>${x[1]}</span></div>`).join('');
   $('chDaily').innerHTML=daily(O.daily);

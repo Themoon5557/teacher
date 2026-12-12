@@ -15,7 +15,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261212113847">
+<link rel="stylesheet" href="style.css?v=20261212114142">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -61,6 +61,23 @@
         <div id="myFacts"></div>
         <form id="fFact" class="row"><input id="factIn" maxlength="200" placeholder="مثال: أحفظ أسماء عواصم كل دول العالم" style="flex:1 1 240px;width:auto"><button class="pri">إرسال</button></form>
         <p class="err" id="factErr"></p>
+      </div>
+    </section>
+    <section style="margin-top:22px">
+      <div class="card fbc">
+        <div class="fb-h"><span class="fb-ic" id="fbIc"></span><div><h2>شاركنا أفكارك وملاحظاتك</h2><p>أنت شريك في صناعة التحديات! اقترح فكرة لتحدٍّ جديد، أو أخبرنا بملاحظة تحسّن المنصة.</p></div></div>
+        <div class="fb-kinds" role="radiogroup" aria-label="نوع الرسالة">
+          <button type="button" class="fbk on" data-fbk="idea" role="radio" aria-checked="true"><b>💡</b>فكرة لتحدٍّ جديد</button>
+          <button type="button" class="fbk" data-fbk="note" role="radio" aria-checked="false"><b>📝</b>ملاحظة أو اقتراح</button>
+        </div>
+        <form id="fFb">
+          <label for="fbIn" class="sr">رسالتك</label>
+          <textarea id="fbIn" rows="4" maxlength="600" placeholder="مثال: تحدٍّ عن الأمثال الشعبية والحِكم، بأسئلة سريعة وممتعة"></textarea>
+          <div class="fb-row"><span class="muted small" id="fbCnt">0 / 600</span></div>
+          <p class="err" id="fbErr"></p>
+          <button class="pri full">إرسال</button>
+        </form>
+        <div id="myFb"></div>
       </div>
     </section>
   </section>
@@ -134,7 +151,7 @@
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261212113847"></script>
+<script src="app.js?v=20261212114142"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -165,7 +182,7 @@ async function loadHome(){
   const u=H.user;S.user=u;
   $('hello').textContent='أ. '+u.name;
   $('helloSub').textContent=[u.subject,u.stage?'المرحلة '+u.stage:''].filter(Boolean).join(' • ');
-  renderDepts();renderFacts();
+  renderDepts();renderFacts();renderFb();
   const anyOpen=H.competitions.some(c=>c.available);ANYOPEN=anyOpen;
   $('noOpen').classList.toggle('hide',anyOpen||!H.competitions.length);
   if(!anyOpen)$('noOpen').innerHTML=`<div class="soon-bg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -215,6 +232,17 @@ $('fFact').addEventListener('submit',async e=>{e.preventDefault();const v=$('fac
 $('myFacts').addEventListener('click',async e=>{const b=e.target.closest('[data-dfact]');if(!b)return;
   if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='تأكيد؟';return}
   try{const r=await call('delete_fun_fact',{p_id:+b.dataset.dfact});if(r.error)return toast(r.error,true);loadHome()}catch(x){}});
+let fbKind='idea';
+function renderFb(){$('fbIc').innerHTML=ICONS.bulb;const L=H.feedback||[];
+  $('myFb').innerHTML=L.length?'<h3 class="fb-l">رسائلك</h3>'+L.map(f=>`<div class="fbm"><div class="fbm-h"><span class="pill ${f.kind==='idea'?'gold':''}">${f.kind==='idea'?'💡 فكرة':'📝 ملاحظة'}</span><span class="pill ${f.reply?'ok':f.status==='read'?'ok':'grey'}">${f.reply?'وصلك رد':f.status==='read'?'تمت القراءة':'أُرسلت'}</span><span class="muted small">${esc(fmtDate(f.created_at))}</span></div><p>${esc(f.body)}</p>${f.reply?`<div class="fbr"><b>رد الإدارة:</b> ${esc(f.reply)}</div>`:''}</div>`).join(''):''}
+document.querySelector('.fb-kinds').addEventListener('click',e=>{const b=e.target.closest('[data-fbk]');if(!b)return;fbKind=b.dataset.fbk;
+  document.querySelectorAll('.fbk').forEach(x=>{const on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-checked',on)});
+  $('fbIn').placeholder=fbKind==='idea'?'مثال: تحدٍّ عن الأمثال الشعبية والحِكم، بأسئلة سريعة وممتعة':'مثال: أتمنى أن يكون وقت السؤال أطول قليلاً في الأسئلة الطويلة'});
+$('fbIn').addEventListener('input',()=>$('fbCnt').textContent=$('fbIn').value.length+' / 600');
+$('fFb').addEventListener('submit',async e=>{e.preventDefault();const v=$('fbIn').value.trim();$('fbErr').textContent='';if(v.length<5)return $('fbErr').textContent='اكتب فكرتك أو ملاحظتك بوضوح';
+  const b=e.target.querySelector('button');b.disabled=true;
+  try{const r=await call('submit_feedback',{p_kind:fbKind,p_body:v});if(r.error){$('fbErr').textContent=r.error;return}
+    $('fbIn').value='';$('fbCnt').textContent='0 / 600';toast('شكراً لك! وصلت رسالتك للإدارة');loadHome()}catch(x){}finally{b.disabled=false}});
 function secLabel(t){return t%60?t+' ثانية':t===60?'دقيقة':t===120?'دقيقتان':t/60+' دقائق'}
 function kindPill(c){const k=kindOf(c);return `<span class="kpill k-${c.kind||'mcq'}">${ICONS[k.i]}${k.n}</span>`}
 function compInfo(c){const k=kindOf(c);return c.kind==='memory'?`${c.q_count} أزواج • ${secLabel(c.time_limit)} للعبة كاملة`:`${c.q_count} ${k.unit} • ${secLabel(c.time_limit)} لكل ${k.unit}`}
