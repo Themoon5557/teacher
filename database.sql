@@ -957,3 +957,5 @@ end $$;
 -- v19: submit_answer/submit_word/submit_order تعيد saved فقط (لا تكشف الصحيح)؛ next_question لا يرسل الدرجة أثناء الحل؛ comp_answer_key للمسابقات المغلقة؛ التحدي الثاني 25 ثانية وخيارات متوازنة الطول
 
 -- v20: submit_* تعيد is_correct والدرجة دون كشف الخيار الصحيح؛ next_question يعيد marks (صح/خطأ بترتيب ظهور الأسئلة) عند الانتهاء
+
+-- v22: submit_answer/word/order تعيد الإجابة الصحيحة بعد الإجابة لإظهارها بالأخضر عند الخطأ

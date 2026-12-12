@@ -15,7 +15,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261212123024">
+<link rel="stylesheet" href="style.css?v=20261212130220">
 </head>
 <body>
 <div class="pvbar hide" id="pvBar"><b>وضع المعاينة</b><span>تجرّب المسابقة كما يراها المعلم، ولا تدخل نتيجتك في ترتيب المعلمين</span><a href="admin.html" id="pvBack">العودة إلى الإدارة</a></div>
@@ -153,7 +153,7 @@
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261212123024"></script>
+<script src="app.js?v=20261212130220"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -412,9 +412,9 @@ $('bWord').onclick=async()=>{
   const w=picked.map(i=>q.letters[i]).join('');
   try{const r=await call('submit_word',{p_attempt:cur.my.id,p_question:q.id,p_word:w});
     if(r.error){next();return}
-    $('slots').classList.add(r.is_correct?'right':'wrong');$('reveal').className='reveal '+(r.is_correct?'ok':'bad');$('reveal').textContent=r.is_correct?'✓ إجابة صحيحة':'✗ إجابة خاطئة';
+    $('slots').classList.add(r.is_correct?'right':'wrong');$('reveal').className='reveal '+(r.is_correct?'ok':'bad');$('reveal').innerHTML=r.is_correct?'✓ إجابة صحيحة':'✗ إجابة خاطئة • الصحيحة: <b class="fb-ok">'+esc(r.word)+'</b>';
     r.is_correct?Sound.right():Sound.wrong();$('score').textContent=r.score;
-    setTimeout(()=>{$('slots').classList.remove('right','wrong');next()},1200);
+    setTimeout(()=>{$('slots').classList.remove('right','wrong');next()},r.is_correct?1200:2200);
   }catch(err){if(err.message!=='auth'){$('qErr').textContent='تعذّر إرسال الإجابة، جارٍ المحاولة…';setTimeout(()=>next(),1500)}}
 };
 /* --- رتّب الخطوات --- */
@@ -429,8 +429,8 @@ $('bOrd').onclick=async()=>{
   if(busy||oPick.length!==(q.steps||[]).length)return;busy=true;stop();drawOrd();
   try{const r=await call('submit_order',{p_attempt:cur.my.id,p_question:q.id,p_steps:oPick.map(i=>q.steps[i])});
     if(r.error){next();return}
-    $('steps').classList.add(r.is_correct?'right':'wrong');$('ordRev').className='reveal '+(r.is_correct?'ok':'bad');$('ordRev').textContent=r.is_correct?'✓ ترتيب صحيح':'✗ ترتيب خاطئ';
-    r.is_correct?Sound.right():Sound.wrong();$('score').textContent=r.score;setTimeout(()=>next(),1200);
+    $('steps').classList.add(r.is_correct?'right':'wrong');$('ordRev').className='reveal '+(r.is_correct?'ok':'bad');$('ordRev').innerHTML=r.is_correct?'✓ ترتيب صحيح':'✗ ترتيب خاطئ • الترتيب الصحيح:<ol class="ordok">'+r.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';
+    r.is_correct?Sound.right():Sound.wrong();$('score').textContent=r.score;setTimeout(()=>next(),r.is_correct?1200:3200);
   }catch(err){if(err.message!=='auth'){$('qErr').textContent='تعذّر إرسال الإجابة، جارٍ المحاولة…';setTimeout(()=>next(),1500)}}
 };
 /* --- اختبر ذاكرتك --- */
@@ -473,8 +473,10 @@ $('opts').addEventListener('click',async e=>{
   busy=true;stop();Sound.unlock();const c=+b.dataset.o;for(const x of $('opts').children)x.disabled=true;b.classList.add('pick');
   try{const r=await call('submit_answer',{p_attempt:cur.my.id,p_question:q.id,p_choice:c});
     if(r.error){next();return}
-    b.classList.add(r.is_correct?'right':'wrong');$('qErr').innerHTML=r.is_correct?'<span class="fb-ok">✓ إجابة صحيحة</span>':'<span class="fb-no">✗ إجابة خاطئة</span>';
-    r.is_correct?Sound.right():Sound.wrong();$('score').textContent=r.score;setTimeout(()=>next(),1100);
+    b.classList.add(r.is_correct?'right':'wrong');
+    if(!r.is_correct)for(const x of $('opts').children)if(+x.dataset.o===r.correct)x.classList.add('right','show-right');
+    $('qErr').innerHTML=r.is_correct?'<span class="fb-ok">✓ إجابة صحيحة</span>':'<span class="fb-no">✗ إجابة خاطئة</span> • <span class="fb-ok">الصحيحة بالأخضر</span>';
+    r.is_correct?Sound.right():Sound.wrong();$('score').textContent=r.score;setTimeout(()=>next(),r.is_correct?1100:2000);
   }catch(err){if(err.message!=='auth'){$('qErr').textContent='تعذّر إرسال الإجابة، جارٍ المحاولة…';setTimeout(()=>next(),1500)}}
 });
 function marksHTML(r){const M=r.marks||[];if(!M.length||r.kind==='memory')return '';
