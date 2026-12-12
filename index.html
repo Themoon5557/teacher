@@ -16,7 +16,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261212115307">
+<link rel="stylesheet" href="style.css?v=20261212115430">
 </head>
 <body>
 <main class="auth fit">
@@ -36,6 +36,7 @@
     </section>
 
     <section class="auth-card" aria-label="الدخول إلى المنصة">
+      <button type="button" class="inst-chip hide" data-install aria-label="تثبيت المنصة كتطبيق على الجوال"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 17v3h14v-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>تثبيت</button>
       <div class="school"><img class="logo" src="school-logo.png" alt=""><p class="school-name"><span class="sn1">متوسطة وثانوية</span><span class="sn2">المشكاة الأهلية بالفيصلية</span></p></div>
       <div class="seg" role="tablist">
         <button role="tab" id="tabIn" aria-selected="true">تسجيل الدخول</button>
@@ -50,7 +51,6 @@
         <p class="err" id="inErr" role="alert"></p>
         <button class="pri full" id="bIn">دخول</button>
         <button type="button" class="linkbtn" id="bForgot">نسيت كلمة المرور؟</button>
-        <button type="button" class="install-btn hide" data-install><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0l-4-4m4 4l4-4M5 17v3h14v-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>ثبّت التطبيق على جوالك</button>
       </form>
 
       <form id="fUp" novalidate class="hide fade">
@@ -89,7 +89,7 @@
   <footer class="auth-ft">© مجموعة المشكاة التعليمية<span class="by" dir="ltr">By: MOHAMED ELKHOULI</span></footer>
 </main>
 
-<script src="app.js?v=20261212115307"></script>
+<script src="app.js?v=20261212115430"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
