@@ -15,7 +15,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261212122603">
+<link rel="stylesheet" href="style.css?v=20261212122916">
 </head>
 <body>
 <div class="pvbar hide" id="pvBar"><b>وضع المعاينة</b><span>تجرّب المسابقة كما يراها المعلم، ولا تدخل نتيجتك في ترتيب المعلمين</span><a href="admin.html" id="pvBack">العودة إلى الإدارة</a></div>
@@ -153,7 +153,7 @@
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261212122603"></script>
+<script src="app.js?v=20261212122916"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -273,7 +273,7 @@ async function answerKey(id){
     if(k==='order')return `<b>${esc(it.body)}</b><ol class="ordok">${it.options.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>${it.text&&!it.ok?'<div class="small" style="color:var(--red)">ترتيبك: '+esc(it.text)+'</div>':''}`;
     return `<b>${esc(it.body)}</b><ul class="akey">${it.options.map((o,j)=>`<li class="${j===it.correct?'c':''} ${r.mine&&j===it.choice&&!it.ok?'x':''}"><span class="k">${k==='tf'?'':L[j]||''}</span>${esc(o)}${j===it.correct?' <span class="tick">✔ الإجابة الصحيحة</span>':''}${r.mine&&j===it.choice&&!it.ok?' <span class="mine">إجابتك</span>':''}</li>`).join('')}</ul>`};
   $('mBody').classList.add('nocopy');document.body.classList.add('key-open');
-  const wm='تحديات المعلم الملهم • مدارس المشكاة الأهلية';
+  const wm='تحدي المعلم الملهم بمدارس المشكاة الأهلية';
   $('mBody').style.setProperty('--wm',`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='340' height='170'><text x='170' y='90' text-anchor='middle' transform='rotate(-22 170 85)' font-family='sans-serif' font-size='15' font-weight='700' fill='rgba(47,107,53,0.13)'>${wm}</text></svg>`)}")`);
   $('mBody').innerHTML=`<p class="ak-note">🔒 للاطلاع داخل المنصة فقط، والمحتوى غير قابل للنسخ</p><p class="ak-h"><b>${esc(r.title)}</b>${r.mine&&r.total?` • درجتك <bdi dir="ltr">${r.score} / ${r.total}</bdi>`:''}</p>`+r.items.map((it,i)=>`<div class="qitem ak"><div class="ak-n"><span>${i+1}</span>${st(it)}</div>${body(it)}${ex(it)}</div>`).join('');
 }
