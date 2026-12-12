@@ -953,3 +953,5 @@ end $$;
 -- v15: جدول feedback (أفكار المعلمين وملاحظاتهم) + submit_feedback, admin_feedback, admin_feedback_update؛ teacher_home.feedback؛ admin_overview.feedback_new
 
 -- v16: attempts.preview + حالة preview (trigger يحوّل done إلى preview فلا تدخل في الترتيب)؛ admin_preview_start(token, comp) تعمل حتى على المسودة وتحذف المعاينة السابقة
+
+-- v19: submit_answer/submit_word/submit_order تعيد saved فقط (لا تكشف الصحيح)؛ next_question لا يرسل الدرجة أثناء الحل؛ comp_answer_key للمسابقات المغلقة؛ التحدي الثاني 25 ثانية وخيارات متوازنة الطول

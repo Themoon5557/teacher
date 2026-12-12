@@ -15,7 +15,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261212115430">
+<link rel="stylesheet" href="style.css?v=20261212121420">
 </head>
 <body>
 <div class="pvbar hide" id="pvBar"><b>وضع المعاينة</b><span>تجرّب المسابقة كما يراها المعلم، ولا تدخل نتيجتك في ترتيب المعلمين</span><a href="admin.html" id="pvBack">العودة إلى الإدارة</a></div>
@@ -152,7 +152,7 @@
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261212115430"></script>
+<script src="app.js?v=20261212121420"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -217,11 +217,12 @@ function card(c){
     const p=prevRank(c.id,m.rank);let ch='';
     if(p!=null&&p!==m.rank)ch=m.rank<p?'<span class="chg up">▲ تقدّمت '+(p-m.rank)+'</span>':'<span class="chg down">▼ تراجعت '+(m.rank-p)+'</span>';
     body=`<div class="myrank"><div class="rk-badge ${rankClass(m.rank)}"><small>${rankLabel(m.rank)}</small><b>${m.rank}</b></div><div><div class="rk-of">من <b>${c.participants}</b> ${c.participants===1?'مشارك':'مشاركين'} <span class="muted small">${stLbl()}</span></div><div class="muted small">درجتك <span class="l">${m.score} / ${m.total}</span>${c.kind==='memory'?' • '+m.moves+' محاولة':''}</div>${achievements(m)}${ch}</div></div>`;
-    foot=`<button class="sm" data-lb="${c.id}">لوحة الشرف</button>`+(c.status==='closed'?`<button class="sm" data-rv="${m.id}">مراجعة إجاباتي</button>`:'');
+    foot=`<button class="sm" data-lb="${c.id}">لوحة الشرف</button>`;
   }else if(m)foot=`<button class="pri full" data-go="${c.id}">أكمل المسابقة</button>`;
   else if(c.available)foot=`<button class="pri full" data-go="${c.id}" ${c.q_count?'':'disabled'}>ابدأ المسابقة</button>`;
   else foot=c.participants?`<button class="sm" data-lb="${c.id}">لوحة الشرف</button>`:'';
   const ended=c.status==='closed'||(!c.available&&c.ends_at&&new Date(c.ends_at)<new Date());
+  if(c.status==='closed'&&c.q_count)foot+=`<button class="sm keybtn" data-key="${c.id}">📖 الأسئلة والإجابات الصحيحة</button>`;
   if(ended&&!(m&&m.status==='in_progress'))body+=endedBox(c,done);
   return `<article class="comp ${c.available&&!done?'live':''}"><div class="meta">${st}${kindPill(c)}</div><p class="cinfo muted small">${compInfo(c)}</p><h3 class="ctitle">${titleHTML(c.title)}</h3>${!done&&c.description?`<p>${esc(c.description)}</p>`:''}${body}${foot?`<div class="foot">${foot}</div>`:''}</article>`;
 }
@@ -259,10 +260,25 @@ $('fFb').addEventListener('submit',async e=>{e.preventDefault();const v=$('fbIn'
   try{const r=await call('submit_feedback',{p_kind:fbKind,p_body:v});if(r.error){$('fbErr').textContent=r.error;return}
     $('fbIn').value='';$('fbCnt').textContent='0 / 600';toast('شكراً لك! وصلت رسالتك للإدارة');loadHome()}catch(x){}finally{b.disabled=false}});
 function secLabel(t){return t%60?t+' ثانية':t===60?'دقيقة':t===120?'دقيقتان':t/60+' دقائق'}
+async function answerKey(id){
+  modal('الأسئلة والإجابات الصحيحة','<div class="spin"></div>');
+  let r;try{r=await call('comp_answer_key',{p_comp:id})}catch(e){return}
+  if(r.error)return $('mBody').innerHTML='<p class="muted">'+esc(r.error)+'</p>';
+  const k=r.kind||'mcq',L='أبجد';
+  const st=it=>!r.mine?'':!it.answered?'':it.ok?'<span class="pill ok">إجابتك صحيحة</span>':it.choice==null&&!it.text?'<span class="pill red">'+(k==='memory'?'لم تكتشفه':'انتهى الوقت')+'</span>':'<span class="pill red">إجابتك خاطئة</span>';
+  const ex=it=>it.explain?`<div class="qexp"><b>الشرح:</b> ${esc(it.explain)}</div>`:'';
+  const body=it=>{
+    if(k==='memory')return `<div class="pairv"><span>${esc(it.body)}</span><i>↔</i><span>${esc(it.options[0])}</span></div>`;
+    if(k==='scramble')return `<div class="muted small">التلميح: ${esc(it.body)}</div><div>الكلمة: <b style="color:var(--ok)">${esc(it.options[0])}</b>${it.text&&!it.ok?' • كتبت: <span style="color:var(--red)">'+esc(it.text)+'</span>':''}</div>`;
+    if(k==='order')return `<b>${esc(it.body)}</b><ol class="ordok">${it.options.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>${it.text&&!it.ok?'<div class="small" style="color:var(--red)">ترتيبك: '+esc(it.text)+'</div>':''}`;
+    return `<b>${esc(it.body)}</b><ul class="akey">${it.options.map((o,j)=>`<li class="${j===it.correct?'c':''} ${r.mine&&j===it.choice&&!it.ok?'x':''}"><span class="k">${k==='tf'?'':L[j]||''}</span>${esc(o)}${j===it.correct?' <span class="tick">✔ الإجابة الصحيحة</span>':''}${r.mine&&j===it.choice&&!it.ok?' <span class="mine">إجابتك</span>':''}</li>`).join('')}</ul>`};
+  $('mBody').innerHTML=`<p class="ak-h"><b>${esc(r.title)}</b>${r.mine&&r.total?` • درجتك <bdi dir="ltr">${r.score} / ${r.total}</bdi>`:''}</p>`+r.items.map((it,i)=>`<div class="qitem ak"><div class="ak-n"><span>${i+1}</span>${st(it)}</div>${body(it)}${ex(it)}</div>`).join('');
+}
 function kindPill(c){const k=kindOf(c);return `<span class="kpill k-${c.kind||'mcq'}">${ICONS[k.i]}${k.n}</span>`}
 function compInfo(c){const k=kindOf(c);return c.kind==='memory'?`${c.q_count} أزواج • ${secLabel(c.time_limit)} للعبة كاملة`:`${c.q_count} ${k.unit} • ${secLabel(c.time_limit)} لكل ${k.unit}`}
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-go],[data-lb],[data-rv]');if(!b)return;
+  const b=e.target.closest('[data-go],[data-lb],[data-rv],[data-key]');if(!b)return;
+  if(b.dataset.key)return answerKey(+b.dataset.key);
   if(b.dataset.go){cur=H.competitions.find(c=>c.id==b.dataset.go);if(cur.my)enterQuiz();else intro()}
   if(b.dataset.lb)leaderboard(+b.dataset.lb);
   if(b.dataset.rv)review(b.dataset.rv);
@@ -357,7 +373,7 @@ function render(){
   busy=false;const kk=q.kind||'mcq';
   $('opts').classList.toggle('hide',kk==='scramble'||kk==='memory'||kk==='order');$('opts').classList.toggle('tf',kk==='tf');$('ord').classList.toggle('hide',kk!=='order');
   $('scr').classList.toggle('hide',kk!=='scramble');$('mem').classList.toggle('hide',kk!=='memory');
-  $('vQuiz').dataset.kind=kk;$('score').textContent=q.score;
+  $('vQuiz').dataset.kind=kk;lastBeep=null;$('score').textContent=q.score??'';
   if(kk==='memory')renderMem();
   else{
     const u={سؤال:'السؤال',عبارة:'العبارة',كلمة:'الكلمة',مهمة:'المهمة'}[kindOf(q).unit]||'السؤال';
@@ -390,10 +406,8 @@ $('bWord').onclick=async()=>{
   const w=picked.map(i=>q.letters[i]).join('');
   try{const r=await call('submit_word',{p_attempt:cur.my.id,p_question:q.id,p_word:w});
     if(r.error){next();return}
-    $('slots').classList.add(r.is_correct?'right':'wrong');
-    $('reveal').className='reveal '+(r.is_correct?'ok':'bad');$('reveal').textContent=r.is_correct?'أحسنت! إجابة صحيحة':'الكلمة الصحيحة: '+r.word;
-    r.is_correct?Sound.right():Sound.wrong();$('score').textContent=r.score;
-    setTimeout(()=>{$('slots').classList.remove('right','wrong');next()},r.is_correct?1300:2200);
+    $('slots').classList.add('saved');$('reveal').className='reveal saved';$('reveal').textContent='✓ تم حفظ إجابتك';Sound.saved();
+    setTimeout(()=>{$('slots').classList.remove('saved');next()},900);
   }catch(err){if(err.message!=='auth'){$('qErr').textContent='تعذّر إرسال الإجابة، جارٍ المحاولة…';setTimeout(()=>next(),1500)}}
 };
 /* --- رتّب الخطوات --- */
@@ -408,11 +422,8 @@ $('bOrd').onclick=async()=>{
   if(busy||oPick.length!==(q.steps||[]).length)return;busy=true;stop();drawOrd();
   try{const r=await call('submit_order',{p_attempt:cur.my.id,p_question:q.id,p_steps:oPick.map(i=>q.steps[i])});
     if(r.error){next();return}
-    $('steps').classList.add(r.is_correct?'right':'wrong');
-    $('ordRev').className='reveal '+(r.is_correct?'ok':'bad');
-    $('ordRev').innerHTML=r.is_correct?'أحسنت! الترتيب صحيح':'الترتيب الصحيح:<ol class="ordok">'+r.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';
-    r.is_correct?Sound.right():Sound.wrong();$('score').textContent=r.score;
-    setTimeout(()=>next(),r.is_correct?1300:3200);
+    $('steps').classList.add('saved');$('ordRev').className='reveal saved';$('ordRev').textContent='✓ تم حفظ ترتيبك';Sound.saved();
+    setTimeout(()=>next(),900);
   }catch(err){if(err.message!=='auth'){$('qErr').textContent='تعذّر إرسال الإجابة، جارٍ المحاولة…';setTimeout(()=>next(),1500)}}
 };
 /* --- اختبر ذاكرتك --- */
@@ -440,12 +451,14 @@ $('mem').addEventListener('click',async e=>{
     else{c.classList.add('no');o.classList.add('no');memHead();setTimeout(()=>{c.classList.remove('up','no');o.classList.remove('up','no');memLock=false},950)}
   }catch(err){c.classList.remove('wait','up');memLock=false;if(err.message!=='auth')$('qErr').textContent='تعذّر الاتصال، حاول مرة أخرى'}
 });
+let lastBeep=null;
 function tick(){
-  const left=Math.max(0,deadline-performance.now());
-  $('sec').textContent=Math.ceil(left/1000);$('arc').style.strokeDashoffset=326.7*(1-left/limitMs);$('ring').classList.toggle('warn',left<=10000);
+  const left=Math.max(0,deadline-performance.now()),sc=Math.ceil(left/1000);
+  if(!busy&&sc>0&&sc<=5&&sc!==lastBeep){lastBeep=sc;Sound.tick(sc)}
+  $('sec').textContent=sc;$('arc').style.strokeDashoffset=326.7*(1-left/limitMs);$('ring').classList.toggle('warn',left<=10000);
   if(left<=0&&!busy){busy=true;stop();for(const b of $('opts').children)b.disabled=true;
     const kk=q.kind||'mcq';if(kk==='order'){drawOrd();$('ordRev').className='reveal bad';$('ordRev').textContent='انتهى الوقت'}if(kk==='scramble'){drawScr();$('reveal').className='reveal bad';$('reveal').textContent='انتهى الوقت'}
-    $('qErr').textContent=kk==='memory'?'انتهى وقت اللعبة':'انتهى الوقت';Sound.wrong();setTimeout(()=>next(),kk==='memory'?2500:1200)}
+    $('qErr').textContent=kk==='memory'?'انتهى وقت اللعبة':'انتهى الوقت';Sound.timeup();setTimeout(()=>next(),kk==='memory'?2500:1200)}
 }
 function stop(){if(timer){clearInterval(timer);timer=null}}
 $('opts').addEventListener('click',async e=>{
@@ -453,9 +466,8 @@ $('opts').addEventListener('click',async e=>{
   busy=true;stop();Sound.unlock();const c=+b.dataset.o;for(const x of $('opts').children)x.disabled=true;b.classList.add('pick');
   try{const r=await call('submit_answer',{p_attempt:cur.my.id,p_question:q.id,p_choice:c});
     if(r.error){next();return}
-    for(const x of $('opts').children){const v=+x.dataset.o;if(v===r.correct)x.classList.add('right');else if(v===c)x.classList.add('wrong')}
-    r.is_correct?Sound.right():Sound.wrong();
-    $('score').textContent=r.score;setTimeout(()=>next(),1300);
+    b.classList.add('saved');$('qErr').innerHTML='<span class="saved-msg">✓ تم حفظ إجابتك</span>';Sound.saved();
+    setTimeout(()=>next(),800);
   }catch(err){if(err.message!=='auth'){$('qErr').textContent='تعذّر إرسال الإجابة، جارٍ المحاولة…';setTimeout(()=>next(),1500)}}
 });
 async function finish(r){
