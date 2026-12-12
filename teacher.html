@@ -15,7 +15,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261212121711">
+<link rel="stylesheet" href="style.css?v=20261212122438">
 </head>
 <body>
 <div class="pvbar hide" id="pvBar"><b>وضع المعاينة</b><span>تجرّب المسابقة كما يراها المعلم، ولا تدخل نتيجتك في ترتيب المعلمين</span><a href="admin.html" id="pvBack">العودة إلى الإدارة</a></div>
@@ -153,7 +153,7 @@
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261212121711"></script>
+<script src="app.js?v=20261212122438"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -272,7 +272,10 @@ async function answerKey(id){
     if(k==='scramble')return `<div class="muted small">التلميح: ${esc(it.body)}</div><div>الكلمة: <b style="color:var(--ok)">${esc(it.options[0])}</b>${it.text&&!it.ok?' • كتبت: <span style="color:var(--red)">'+esc(it.text)+'</span>':''}</div>`;
     if(k==='order')return `<b>${esc(it.body)}</b><ol class="ordok">${it.options.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>${it.text&&!it.ok?'<div class="small" style="color:var(--red)">ترتيبك: '+esc(it.text)+'</div>':''}`;
     return `<b>${esc(it.body)}</b><ul class="akey">${it.options.map((o,j)=>`<li class="${j===it.correct?'c':''} ${r.mine&&j===it.choice&&!it.ok?'x':''}"><span class="k">${k==='tf'?'':L[j]||''}</span>${esc(o)}${j===it.correct?' <span class="tick">✔ الإجابة الصحيحة</span>':''}${r.mine&&j===it.choice&&!it.ok?' <span class="mine">إجابتك</span>':''}</li>`).join('')}</ul>`};
-  $('mBody').innerHTML=`<p class="ak-h"><b>${esc(r.title)}</b>${r.mine&&r.total?` • درجتك <bdi dir="ltr">${r.score} / ${r.total}</bdi>`:''}</p>`+r.items.map((it,i)=>`<div class="qitem ak"><div class="ak-n"><span>${i+1}</span>${st(it)}</div>${body(it)}${ex(it)}</div>`).join('');
+  $('mBody').classList.add('nocopy');document.body.classList.add('key-open');
+  const wm=esc(H.user.name)+' • '+new Date().toLocaleDateString('ar-SA-u-ca-gregory');
+  $('mBody').style.setProperty('--wm',`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='260' height='150'><text x='130' y='80' text-anchor='middle' transform='rotate(-25 130 75)' font-family='sans-serif' font-size='15' fill='rgba(47,107,53,0.13)'>${wm}</text></svg>`)}")`);
+  $('mBody').innerHTML=`<p class="ak-note">🔒 للاطلاع داخل المنصة فقط، والمحتوى غير قابل للنسخ</p><p class="ak-h"><b>${esc(r.title)}</b>${r.mine&&r.total?` • درجتك <bdi dir="ltr">${r.score} / ${r.total}</bdi>`:''}</p>`+r.items.map((it,i)=>`<div class="qitem ak"><div class="ak-n"><span>${i+1}</span>${st(it)}</div>${body(it)}${ex(it)}</div>`).join('');
 }
 function kindPill(c){const k=kindOf(c);return `<span class="kpill k-${c.kind||'mcq'}">${ICONS[k.i]}${k.n}</span>`}
 function compInfo(c){const k=kindOf(c);return c.kind==='memory'?`${c.q_count} أزواج • ${secLabel(c.time_limit)} للعبة كاملة`:`${c.q_count} ${k.unit} • ${secLabel(c.time_limit)} لكل ${k.unit}`}
@@ -285,8 +288,11 @@ document.addEventListener('click',e=>{
 });
 
 /* ===== نافذة ===== */
-function modal(t,html){$('mTitle').textContent=t;$('mBody').innerHTML=html;$('modal').classList.remove('hide')}
-function closeModal(){if($('modal').dataset.lock==='1')return;$('modal').classList.add('hide')}
+function modal(t,html){$('mTitle').textContent=t;$('mBody').innerHTML=html;$('mBody').classList.remove('nocopy');document.body.classList.remove('key-open');$('modal').classList.remove('hide')}
+/* منع نسخ الأسئلة والإجابات: تحديد ونسخ وسحب وقائمة الضغط المطوّل والطباعة */
+['copy','cut','contextmenu','selectstart','dragstart'].forEach(ev=>document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('.nocopy')){e.preventDefault();if(ev==='copy'||ev==='cut')toast('المحتوى للاطلاع داخل المنصة فقط',true)}},true));
+document.addEventListener('keydown',e=>{if(!document.body.classList.contains('key-open'))return;const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&['c','x','a','p','s'].includes(k)){e.preventDefault();toast('المحتوى للاطلاع داخل المنصة فقط',true)}});
+function closeModal(){if($('modal').dataset.lock==='1')return;$('modal').classList.add('hide');document.body.classList.remove('key-open');$('mBody').classList.remove('nocopy')}
 $('mClose').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 function lbTable(rows){return rows.length?'<table class="lb"><tbody>'+rows.map(x=>`<tr class="${x.rank==1?'r1':''} ${x.me?'me':''}"><td class="rk">${medal(x.rank)}</td><td>${esc(x.name)}${x.me?' <span class="pill gold">أنت</span>':''}<div class="muted small">${esc(x.subject)}</div></td><td class="n"><span class="l">${x.score} / ${x.total}</span><div class="muted small">${fmtTime(x.total_ms)}</div></td></tr>`).join('')+'</tbody></table>':'<p class="muted">لا توجد نتائج بعد.</p>'}
 async function leaderboard(id){modal('لوحة الشرف','<div class="spin"></div>');try{const r=await call('comp_leaderboard',{p_comp:id});$('mTitle').textContent='لوحة الشرف';$('mBody').innerHTML=`<p class="muted small" style="margin:0 0 8px">${esc(r.title)} • أفضل 10 ${stLbl()}</p>`+lbTable(r.rows)}catch(x){$('mBody').textContent='تعذّر التحميل'}}
