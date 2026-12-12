@@ -771,3 +771,16 @@ tr.played td{background:#fff8e3}
 .fba .who{font-weight:700}.fba p{margin:6px 0;line-height:1.7;overflow-wrap:anywhere}
 .fba .rep{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}.fba .rep input{flex:1 1 220px;width:auto}
 #fbCard [data-fbf].on{background:var(--pri);color:#fff;border-color:var(--pri)}
+/* ===== v16: تذييل التواصل + المعاينة ===== */
+.ft-c{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:6px}
+.ft-c a{display:inline-flex;align-items:center;gap:5px;text-decoration:none;font-weight:700;font-size:14px;border-radius:99px;padding:4px 12px;min-height:34px}
+.ft-wa{background:#e7f8ee;color:#128c4a}.ft-wa svg{width:20px;height:20px}
+.ft-ph{background:#f1f4ef;color:var(--ink);letter-spacing:.5px}
+.pvbar{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 12px;padding:8px 12px;background:#c99a2e;color:#fff;text-align:center;font-size:14px;line-height:1.5}
+.pvbar b{font-family:"Readex Pro",sans-serif;font-size:15px}
+.pvbar a{color:#fff;background:rgba(0,0,0,.18);border-radius:99px;padding:2px 12px;text-decoration:none;font-weight:700}
+.pv-mode #bAcc{display:none}
+.pvbtn{color:#7a5a12;background:#fdf3d6;border-color:#e8cf86;font-weight:700}
+.pvbtn:hover{background:#f9e7b4}
+tr.pvrow td{background:#fffaf0}
+#dMsg{white-space:normal;max-width:100%;line-height:1.6}

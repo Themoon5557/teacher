@@ -951,3 +951,5 @@ end $$;
 -- v13: questions.explain (شرح الإجابة يظهر في مراجعة المعلم بعد الإغلاق)؛ نُقلت «مسابقة الإدارة الصفية وإدارة المواقف مع الطلاب» (30 سؤالاً، 20 ثانية) كمسودة
 
 -- v15: جدول feedback (أفكار المعلمين وملاحظاتهم) + submit_feedback, admin_feedback, admin_feedback_update؛ teacher_home.feedback؛ admin_overview.feedback_new
+
+-- v16: attempts.preview + حالة preview (trigger يحوّل done إلى preview فلا تدخل في الترتيب)؛ admin_preview_start(token, comp) تعمل حتى على المسودة وتحذف المعاينة السابقة
