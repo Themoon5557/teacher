@@ -947,3 +947,5 @@ end $$;
 
 -- v12: أنواع guess (خمّن المعلم) وorder (رتّب الخطوات)؛ جدول fun_facts؛ users.dept و_dept_guess و_dept_board (تحدي الأقسام: 70% متوسط + 30% مشاركة)
 -- دوال: submit_fun_fact, delete_fun_fact, admin_fun_facts, admin_fact_status, admin_generate_guess, submit_order, admin_set_dept؛ start_attempt يستبعد معلومة المعلم نفسه
+
+-- v13: questions.explain (شرح الإجابة يظهر في مراجعة المعلم بعد الإغلاق)؛ نُقلت «مسابقة الإدارة الصفية وإدارة المواقف مع الطلاب» (30 سؤالاً، 20 ثانية) كمسودة

@@ -708,3 +708,15 @@ button.ok{color:var(--ok);border-color:#b9dfc8;background:var(--ok-bg)}
 .factc .fc-h{display:grid;grid-template-columns:52px 1fr;align-items:start}
 .factc .fc-h>div{min-width:0}.factc .fc-ic{width:52px}
 .reveal .ordok{display:block;width:fit-content;margin:6px auto 0}
+/* ===== v13: ترقيم المسابقات وتمييز ما شارك فيه المعلمون ===== */
+.cno{display:inline-block;background:var(--pri);color:#fff;border-radius:99px;padding:1px 12px;font:700 13px "Readex Pro",sans-serif;vertical-align:middle}
+.cno.sm{padding:0 8px;font-size:12px}
+h1 .cno,h2 .cno{font-size:14px;margin-inline-end:6px}
+.cno-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.comp.played{background:linear-gradient(160deg,#fff6dc,#fff 70%);border:2px solid #d9a92f;box-shadow:0 8px 22px rgba(201,154,46,.18)}
+.comp.played .cno{background:#b8860b}
+.played-tag{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:#7a5a12;background:#fdf0c8;border-radius:99px;padding:2px 10px 2px 8px}
+.played-tag svg{width:18px;height:18px}
+.lg-played{display:inline-block;width:12px;height:12px;border-radius:3px;background:#f3d98a;border:2px solid #d9a92f;vertical-align:middle}
+tr.played td{background:#fff8e3}
+.qexp{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--pri-bg);font-size:14px;line-height:1.6}

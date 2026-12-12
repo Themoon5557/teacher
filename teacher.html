@@ -15,7 +15,7 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261207200850">
+<link rel="stylesheet" href="style.css?v=20261212113123">
 </head>
 <body>
 <header class="top"><div class="in">
@@ -134,7 +134,7 @@
 
 <div class="modal hide" id="modal" role="dialog" aria-modal="true"><div class="card"><div class="card-h"><h2 id="mTitle"></h2><button class="sm" id="mClose">إغلاق</button></div><div id="mBody"></div></div></div>
 
-<script src="app.js?v=20261207200850"></script>
+<script src="app.js?v=20261212113123"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -231,7 +231,7 @@ async function review(id){modal('مراجعة إجاباتي','<div class="spin"
   if(r.kind==='memory'){$('mBody').innerHTML=`<p class="muted small" style="margin-top:0">عدد المحاولات: ${r.moves}</p>`+r.items.map(it=>`<div class="qitem"><b>${esc(it.body)}</b> ↔ <b>${esc(it.options[0])}</b> ${st(it)}</div>`).join('');return}
   if(r.kind==='order'){$('mBody').innerHTML=r.items.map((it,i)=>`<div class="qitem"><b>${i+1}. ${esc(it.body)}</b> ${st(it)}<ol class="ordok">${it.options.map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>${it.text&&!it.ok?'<div class="small" style="color:var(--red)">ترتيبك: '+esc(it.text)+'</div>':''}</div>`).join('');return}
   if(r.kind==='scramble'){$('mBody').innerHTML=r.items.map((it,i)=>`<div class="qitem"><b>${i+1}. ${esc(it.body)}</b> ${st(it)}<div class="small" style="margin-top:6px">الكلمة: <b style="color:var(--ok)">${esc(it.options[0])}</b>${it.text&&!it.ok?' • كتبت: <span style="color:var(--red)">'+esc(it.text)+'</span>':''}</div></div>`).join('');return}
-  $('mBody').innerHTML=r.items.map((it,i)=>`<div class="qitem"><b>${i+1}. ${esc(it.body)}</b> ${it.ok?'<span class="pill ok">صحيحة</span>':it.choice==null?'<span class="pill red">انتهى الوقت</span>':'<span class="pill red">خاطئة</span>'}<ol>${it.options.map((o,k)=>`<li class="${k===it.correct?'c':''}" style="${k===it.choice&&!it.ok?'color:var(--red);text-decoration:line-through':''}">${esc(o)}${k===it.correct?' ✔':''}</li>`).join('')}</ol></div>`).join('')}catch(x){$('mBody').textContent='تعذّر التحميل'}}
+  $('mBody').innerHTML=r.items.map((it,i)=>`<div class="qitem"><b>${i+1}. ${esc(it.body)}</b> ${it.ok?'<span class="pill ok">صحيحة</span>':it.choice==null?'<span class="pill red">انتهى الوقت</span>':'<span class="pill red">خاطئة</span>'}<ol>${it.options.map((o,k)=>`<li class="${k===it.correct?'c':''}" style="${k===it.choice&&!it.ok?'color:var(--red);text-decoration:line-through':''}">${esc(o)}${k===it.correct?' ✔':''}</li>`).join('')}</ol>${it.explain?`<div class="qexp"><b>الشرح:</b> ${esc(it.explain)}</div>`:''}</div>`).join('')}catch(x){$('mBody').textContent='تعذّر التحميل'}}
 
 
 /* ===== لوحة الصدارة ===== */
