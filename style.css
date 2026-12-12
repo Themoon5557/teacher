@@ -784,3 +784,11 @@ tr.played td{background:#fff8e3}
 .pvbtn:hover{background:#f9e7b4}
 tr.pvrow td{background:#fffaf0}
 #dMsg{white-space:normal;max-width:100%;line-height:1.6}
+/* ===== v17: تنسيق التواصل في التذييل ===== */
+.ft .by{font-weight:700}
+.ft-c{display:flex;width:fit-content;margin:8px auto 0;gap:0;align-items:stretch;border:1px solid var(--line);border-radius:99px;background:#fff;overflow:hidden}
+.ft-c a{border-radius:0;background:none;min-height:34px;padding:4px 14px;font-weight:400;font-size:14px;color:var(--ink)}
+.ft-c .ft-wa{color:#128c4a}
+.ft-c .ft-wa:hover,.ft-c .ft-ph:hover{background:#f4f8f3}
+.ft-sep{width:1px;background:var(--line);margin:6px 0}
+.ft-c .ft-ph{letter-spacing:.3px}
